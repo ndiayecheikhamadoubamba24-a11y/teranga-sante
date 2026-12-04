@@ -87,10 +87,10 @@ type Row = { name: string; data: string; purpose: string; basis: string; who: st
 const TREATMENTS: Row[] = [
   {
     name: 'Profil de jeu (application)',
-    data: 'Pseudo (pas ton vrai nom), avatar, langue, points, série de jours, badges, date de la dernière partie, et un identifiant technique anonyme créé automatiquement. Aucun nom, numéro, email ni date de naissance n’est demandé.',
+    data: 'Pseudo (pas ton vrai nom), avatar, langue, points, série de jours, badges, date de la dernière partie, région si tu choisis de participer au classement, et un identifiant technique anonyme créé automatiquement. Aucun nom, numéro, email ni date de naissance n’est demandé.',
     purpose: 'Faire fonctionner le jeu et permettre de réserver ou d’écrire à une infirmière depuis le même téléphone.',
     basis: 'Ton acceptation des conditions d’utilisation à la création du profil.',
-    who: 'Personne d’autre que toi ne voit ton profil. Les infirmières ne voient pas ton pseudo.',
+    who: 'Personne d’autre que toi ne voit ton profil. Les infirmières ne voient pas ton pseudo. Le classement ne montre que des totaux par région, sans pseudo, et seulement pour les régions d’au moins 5 joueurs.',
   },
   {
     name: 'Rendez-vous',
@@ -119,6 +119,20 @@ const TREATMENTS: Row[] = [
     purpose: 'Traiter les signalements et améliorer l’accueil dans les centres.',
     basis: 'Ton consentement exprès, donné en envoyant le signalement.',
     who: 'L’administration nationale et le super administrateur.',
+  },
+  {
+    name: 'Avis sur un centre',
+    data: 'Après un rendez-vous : trois notes de 1 à 5 (accueil, confidentialité, attente) et un commentaire facultatif (numéros et emails masqués), liés au rendez-vous noté.',
+    purpose: 'Améliorer l’accueil des jeunes dans les centres.',
+    basis: 'Ton consentement exprès, donné en envoyant ton avis.',
+    who: 'Le centre concerné et l’administration nationale, uniquement sous forme de moyennes et de commentaires sans lien avec toi, et seulement à partir de 5 avis.',
+  },
+  {
+    name: 'Propositions de témoignage',
+    data: 'Le texte de ton histoire (numéros et emails masqués) et son statut (en relecture, retenu, non retenu).',
+    purpose: 'Publier, après relecture et correction par un professionnel, des témoignages qui aident d’autres jeunes.',
+    basis: 'Ton consentement exprès, donné en envoyant ton histoire.',
+    who: 'Les infirmières et l’administration nationale qui relisent les propositions. Le témoignage publié n’a aucun lien avec toi.',
   },
   {
     name: 'Comptes des professionnels (espace professionnel)',
@@ -164,6 +178,7 @@ export function Confidentialite() {
         <li>Ni nom, ni numéro de téléphone, ni email, ni date de naissance pour les jeunes.</li>
         <li>Ni ta position : elle sert seulement, sur ton téléphone, à trier les centres du plus proche au plus loin. Elle n’est jamais envoyée à nos serveurs.</li>
         <li>Ni ton suivi de traitement : le rappel et la plante restent sur ton téléphone.</li>
+        <li>Ni ton carnet de dépistage et de PrEP : il reste sur ton téléphone, et ses rappels sont programmés sur ton téléphone avec un texte neutre.</li>
         <li>Ni ce que tu indiques dans « J’ai pris un risque », ni le résultat de ton autotest : rien n’est enregistré (seule l’heure de départ du minuteur reste sur ton téléphone).</li>
         <li>Aucun outil de mesure d’audience, aucune publicité, aucun traceur.</li>
       </ul>

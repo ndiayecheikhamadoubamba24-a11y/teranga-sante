@@ -46,6 +46,12 @@
           "resizeMode": "contain",
           "backgroundColor": "#FFF8EC"
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#076236"
+        }
       ]
     ],
     "scheme": "teranga"

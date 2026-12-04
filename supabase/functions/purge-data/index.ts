@@ -24,7 +24,10 @@ Deno.serve(async (req) => {
   for (const id of report.stale_users ?? []) {
     try { await eraseYouthAccount(admin, id); users++; } catch (e) { failures.push(`user:${id}:${(e as Error).message}`); }
   }
-  const { voice_folders: _v, stale_users: _s, ...counts } = report;
+  // Données ajoutées par la migration 20261126000000_enrichment (propositions de témoignage).
+  const { data: extra, error: extraError } = await admin.rpc('purge_enrichment_data');
+  if (extraError) failures.push(`enrichment:${extraError.message}`);
+  const { voice_folders: _v, stale_users: _s, ...counts } = { ...report, ...(extra as Record<string, unknown> ?? {}) };
   console.log('purge-data', JSON.stringify({ ...counts, users, failures: failures.length }));
   return json({ ok: failures.length === 0, ...counts, users, failures });
 });

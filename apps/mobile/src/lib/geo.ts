@@ -2,16 +2,17 @@ import * as Location from 'expo-location';
 import { Linking, Platform } from 'react-native';
 import { useEffect, useState } from 'react';
 import { CENTRES, type Centre } from '../data/content';
+import { withCache } from './cache';
 import { supabase, withTimeout } from './supabase';
 
 export async function loadCentres(): Promise<Centre[]> {
-  try {
+  const { data } = await withCache('centres', async () => {
     const { data, error } = await withTimeout(
       supabase.from('centres').select('id, name, district, address, lat, lng, is_free, is_confidential, opening_hours, region_id, services').not('lat', 'is', null),
     );
-    if (!error && data?.length) return data as Centre[];
-  } catch {}
-  return CENTRES;
+    return !error && data?.length ? (data as Centre[]) : null;
+  }, CENTRES);
+  return data;
 }
 
 /** Ouvre l'itinéraire vers un centre dans l'application de cartes du téléphone. */

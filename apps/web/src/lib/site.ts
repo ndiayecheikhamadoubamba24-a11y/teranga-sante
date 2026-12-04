@@ -24,7 +24,7 @@ export async function loadArticles(category?: Category, limit = 50): Promise<Sit
 }
 
 export async function loadArticle(id: string) {
-  const { data } = await supabase.from('articles').select('id, title, body, illustration, category, published_at').eq('id', id).eq('published', true).maybeSingle();
+  const { data } = await supabase.from('articles').select('id, title, body, illustration, category, published_at').eq('id', id).eq('published', true).in('category', ['conseil', 'actualite']).maybeSingle();
   return (data as SiteArticle | null) ?? null;
 }
 

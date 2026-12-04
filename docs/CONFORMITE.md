@@ -42,6 +42,11 @@ servi de référence de bonnes pratiques.
 | Position | `apps/mobile/src/lib/geo.ts` | **reste sur le téléphone**, jamais envoyée | — |
 | Suivi de traitement | `apps/mobile/src/app/traitement.tsx` | **reste sur le téléphone** | — |
 | « J'ai pris un risque » | `apps/mobile/src/app/risque.tsx` | **rien n'est enregistré** | — |
+| Carnet de dépistage et PrEP | `apps/mobile/src/app/carnet.tsx` | dates approximatives, rythme, rappels : **sur le téléphone** (notifications locales au texte neutre) | — |
+| Avis sur un centre | `apps/mobile/src/app/avis/[id].tsx` → `centre_feedback` (via `rate_booking`) | 3 notes, commentaire facultatif masqué ; synthèse à partir de 5 avis | consentement exprès |
+| Propositions de témoignage | `apps/mobile/src/app/temoigner.tsx` → `story_submissions` | texte masqué, statut ; supprimé après 12 mois | consentement exprès |
+| Classement par région | `components/RegionRank.tsx` → `players.region_id` (facultatif), `region_leaderboard` | région choisie ; totaux affichés seulement à partir de 5 joueurs | acceptation des CGU |
+| Soutien, prévenir un partenaire | `soutien.tsx`, `prevenir.tsx` | **rien n'est enregistré** ; le message au partenaire part du téléphone de la personne | — |
 | Autotest guidé | `apps/mobile/src/app/autotest.tsx` | heure de départ du minuteur, **sur le téléphone** ; disponibilité des autotests par centre (`selftest_points`, sans donnée personnelle) | — |
 
 ## 3. Cookies et traceurs

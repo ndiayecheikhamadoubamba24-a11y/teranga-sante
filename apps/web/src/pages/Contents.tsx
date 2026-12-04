@@ -1,4 +1,4 @@
-import { Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Check, Headphones, Plus, Sparkles, Trash2, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Baobi } from '../components/Baobi';
 import { Empty, Modal, useToast } from '../components/ui';
@@ -6,8 +6,11 @@ import { usePro } from '../lib/auth';
 import { LANG_LABEL } from '../lib/format';
 import { logAction, supabase, type I18n, type Lang } from '../lib/supabase';
 
-type Tab = 'articles' | 'quiz' | 'chatbot';
-type Article = { id: string; title: I18n; body: I18n; illustration: string | null; published: boolean; category: 'conseil' | 'actualite' };
+type Tab = 'articles' | 'quiz' | 'chatbot' | 'stories';
+type Category = 'conseil' | 'actualite' | 'temoignage';
+type Article = { id: string; title: I18n; body: I18n; illustration: string | null; published: boolean; category: Category; audio_path?: string | null; audio_lang?: Lang | null };
+const CATEGORY_LABEL: Record<Category, string> = { conseil: 'Conseil', actualite: 'Publication', temoignage: 'Témoignage' };
+type Story = { id: string; body: string; status: 'new' | 'published' | 'rejected'; created_at: string };
 type Quiz = { id: string; statement: I18n; answer: boolean; explanation: I18n; topic: string | null; published: boolean; source?: 'manuel' | 'ia' };
 type ChatOption = { label: I18n; next?: string; route?: string };
 type Node = { id: string; message: I18n; options: ChatOption[]; published: boolean };
@@ -60,7 +63,7 @@ export default function Contents() {
 
   const items: Item[] = tab === 'articles' ? articles.map((v) => ({ kind: 'articles' as const, v }))
     : tab === 'quiz' ? quiz.map((v) => ({ kind: 'quiz' as const, v }))
-    : nodes.map((v) => ({ kind: 'chatbot' as const, v }));
+    : tab === 'chatbot' ? nodes.map((v) => ({ kind: 'chatbot' as const, v })) : [];
   const current = preview && preview.kind === tab ? preview : items[0] ?? null;
 
   const blank = (): Item => tab === 'articles'
@@ -87,14 +90,16 @@ export default function Contents() {
               <button className={tab === 'articles' ? 'active' : ''} onClick={() => setTab('articles')}>Infos santé</button>
               <button className={tab === 'quiz' ? 'active' : ''} onClick={() => setTab('quiz')}>Jeux</button>
               <button className={tab === 'chatbot' ? 'active' : ''} onClick={() => setTab('chatbot')}>Chatbot</button>
+              <button className={tab === 'stories' ? 'active' : ''} onClick={() => setTab('stories')}>Témoignages reçus</button>
             </div>
             {tab === 'quiz' && <button className="btn blue" onClick={() => setGenerating(true)}><Sparkles size={18} /> Générer avec l’IA</button>}
-            <button className="btn" onClick={() => setEditing(blank())}><Plus size={18} /> Créer</button>
+            {tab !== 'stories' && <button className="btn" onClick={() => setEditing(blank())}><Plus size={18} /> Créer</button>}
           </div>
-          {items.length === 0 && <Empty title="Rien ici pour l’instant" hint="Crée un premier contenu : il restera en brouillon jusqu’à sa publication." />}
+          {tab === 'stories' && <StoriesPanel onDraft={(v) => { setTab('articles'); load(); setEditing({ kind: 'articles', v }); }} />}
+          {tab !== 'stories' && items.length === 0 && <Empty title="Rien ici pour l’instant" hint="Crée un premier contenu : il restera en brouillon jusqu’à sa publication." />}
           {items.map((it) => {
             const title = it.kind === 'articles' ? tr(it.v.title) : it.kind === 'quiz' ? tr(it.v.statement) : `${it.v.id} — ${tr(it.v.message)}`;
-            const sub = it.kind === 'quiz' ? `Réponse : ${it.v.answer ? 'Vrai' : 'Faux'}${it.v.topic ? ` · ${it.v.topic}` : ''}` : it.kind === 'chatbot' ? `${it.v.options.length} bouton(s)` : `${it.v.category === 'actualite' ? 'Publication' : 'Conseil'} · ${tr(it.v.body).slice(0, 70)}`;
+            const sub = it.kind === 'quiz' ? `Réponse : ${it.v.answer ? 'Vrai' : 'Faux'}${it.v.topic ? ` · ${it.v.topic}` : ''}` : it.kind === 'chatbot' ? `${it.v.options.length} bouton(s)` : `${CATEGORY_LABEL[it.v.category] ?? 'Conseil'}${it.v.audio_path ? ' · audio' : ''} · ${tr(it.v.body).slice(0, 70)}`;
             const miss = missing(it.kind === 'articles' ? it.v.title : it.kind === 'quiz' ? it.v.statement : it.v.message);
             return (
               <div key={it.v.id} className="list-item" style={{ cursor: 'pointer', background: current?.v.id === it.v.id ? 'var(--cream)' : undefined }} onClick={() => setPreview(it)}>
@@ -197,7 +202,7 @@ function Editor({ item, onChange, onClose, onSaved }: { item: Item; onChange: (i
     if (item.kind === 'articles') {
       const a = v as Article;
       if (!a.title.fr?.trim()) return toast('Le titre en français est obligatoire.');
-      const row = { title: a.title, body: a.body, illustration: a.illustration, category: a.category, published: a.published, author_id: pro.id, updated_at: new Date().toISOString() };
+      const row = { title: a.title, body: a.body, illustration: a.illustration, category: a.category, published: a.published, audio_path: a.audio_path ?? null, audio_lang: a.audio_path ? a.audio_lang ?? 'fr' : null, author_id: pro.id, updated_at: new Date().toISOString() };
       res = a.id ? await supabase.from('articles').update(row).eq('id', a.id) : await supabase.from('articles').insert(row);
     } else if (item.kind === 'quiz') {
       const q = v as Quiz;
@@ -233,11 +238,17 @@ function Editor({ item, onChange, onClose, onSaved }: { item: Item; onChange: (i
             <div className="row">
               <button type="button" className={`btn sm ${item.v.category === 'conseil' ? '' : 'light'}`} onClick={() => set<'articles'>({ category: 'conseil' })}>Conseil santé</button>
               <button type="button" className={`btn sm ${item.v.category === 'actualite' ? 'blue' : 'light'}`} onClick={() => set<'articles'>({ category: 'actualite' })}>Publication</button>
+              <button type="button" className={`btn sm ${item.v.category === 'temoignage' ? 'orange' : 'light'}`} onClick={() => set<'articles'>({ category: 'temoignage' })}>Témoignage</button>
             </div>
-            <span className="small muted">Une fois publiée, la fiche apparaît sur le site vitrine (rubrique {item.v.category === 'conseil' ? 'Conseils' : 'Publications'}).</span>
+            <span className="small muted">
+              {item.v.category === 'temoignage'
+                ? 'Une fois publié, le témoignage apparaît dans l’application (Moi → Conseils et témoignages). Vérifie qu’il ne permet de reconnaître personne.'
+                : `Une fois publiée, la fiche apparaît sur le site vitrine (rubrique ${item.v.category === 'conseil' ? 'Conseils' : 'Publications'})${item.v.category === 'conseil' ? ' et dans l’application' : ''}.`}
+            </span>
           </div>
           <I18nField label="Titre" value={item.v.title} onChange={(title) => set<'articles'>({ title })} />
           <I18nField label="Texte" value={item.v.body} onChange={(body) => set<'articles'>({ body })} multiline />
+          <AudioField path={item.v.audio_path ?? null} lang={item.v.audio_lang ?? 'fr'} onChange={(audio_path, audio_lang) => set<'articles'>({ audio_path, audio_lang })} />
         </>
       )}
       {item.kind === 'quiz' && (
@@ -350,5 +361,80 @@ function GenerateModal({ onClose, onDone }: { onClose: () => void; onDone: () =>
       </div>
       <button className="btn lg blue" disabled={busy} onClick={run}><Sparkles size={18} /> {busy ? 'Génération en cours…' : `Générer ${count} questions`}</button>
     </Modal>
+  );
+}
+
+/** Enregistrement audio d'une fiche (bucket public « audio ») : pour les jeunes qui lisent peu, en wolof ou en pulaar. */
+function AudioField({ path, lang, onChange }: { path: string | null; lang: Lang; onChange: (path: string | null, lang: Lang | null) => void }) {
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const url = path ? supabase.storage.from('audio').getPublicUrl(path).data.publicUrl : null;
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    if (file.size > 10 * 1024 * 1024) return toast('Fichier trop lourd : 10 Mo au maximum.');
+    setBusy(true);
+    const ext = (file.name.split('.').pop() || 'm4a').toLowerCase();
+    const name = `${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage.from('audio').upload(name, file, { contentType: file.type || 'audio/mpeg' });
+    setBusy(false);
+    if (error) return toast(/bucket/i.test(error.message) ? 'Stockage audio absent : exécutez la migration 20261126000000_enrichment.sql.' : error.message);
+    onChange(name, lang);
+  };
+  return (
+    <div className="field">
+      <label><Headphones size={14} style={{ verticalAlign: -2 }} /> Version audio (facultatif)</label>
+      <div className="row" style={{ flexWrap: 'wrap', gap: 8 }}>
+        <select className="select" style={{ width: 'auto' }} value={lang} onChange={(e) => onChange(path, e.target.value as Lang)} aria-label="Langue de l’enregistrement">
+          {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
+        </select>
+        <input type="file" accept="audio/*" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} aria-label="Fichier audio" />
+        {path && <button type="button" className="btn light sm" onClick={() => onChange(null, null)}><X size={14} /> Retirer</button>}
+      </div>
+      {url && <audio controls src={url} style={{ width: '100%', marginTop: 8 }} />}
+      <span className="small muted">Lecture à voix haute du texte, enregistrée par un soignant (MP3 ou M4A, 10 Mo max). Publique, comme la fiche.</span>
+    </div>
+  );
+}
+
+/** Propositions de témoignage envoyées par les jeunes : relire, puis préparer un témoignage (brouillon) ou refuser. */
+function StoriesPanel({ onDraft }: { onDraft: (a: Article) => void }) {
+  const toast = useToast();
+  const [stories, setStories] = useState<Story[] | null>(null);
+  const load = useCallback(async () => {
+    const { data, error } = await supabase.from('story_submissions').select('id, body, status, created_at').order('created_at', { ascending: false }).limit(100);
+    if (error) toast(/story_submissions/.test(error.message) ? 'Base de données pas à jour : exécutez la migration 20261126000000_enrichment.sql.' : error.message);
+    setStories((data as Story[]) ?? []);
+  }, [toast]);
+  useEffect(() => { load(); }, [load]);
+
+  const decide = async (s: Story, status: Story['status']) => {
+    const { error } = await supabase.from('story_submissions').update({ status }).eq('id', s.id);
+    if (error) return toast(error.message);
+    logAction(`content.story.${status}`, 'story_submissions', s.id);
+    if (status === 'published') onDraft({ id: '', title: { fr: '' }, body: { fr: s.body }, illustration: 'baobi', published: false, category: 'temoignage' });
+    else load();
+  };
+
+  if (stories === null) return null;
+  if (stories.length === 0) return <Empty title="Aucun témoignage reçu" hint="Les jeunes peuvent proposer leur histoire depuis l’application (Moi → Conseils et témoignages)." />;
+  return (
+    <div style={{ display: 'grid', gap: 10 }}>
+      <div className="banner warning small">Relisez chaque histoire : retirez tout ce qui permettrait de reconnaître quelqu’un, et ne publiez pas un texte qui pourrait faire du tort.</div>
+      {stories.map((s) => (
+        <div key={s.id} className="card" style={{ padding: 14, boxShadow: 'none', border: '1px solid var(--border)' }}>
+          <div className="row" style={{ marginBottom: 6 }}>
+            <span className="small muted spacer">Reçu le {new Date(s.created_at).toLocaleDateString('fr-FR')}</span>
+            <span className={`pill ${s.status === 'new' ? 'warning' : s.status === 'published' ? 'good' : 'muted'}`}>{s.status === 'new' ? 'À relire' : s.status === 'published' ? 'Retenu' : 'Refusé'}</span>
+          </div>
+          <p style={{ whiteSpace: 'pre-wrap', margin: '0 0 10px' }}>{s.body}</p>
+          {s.status === 'new' && (
+            <div className="row" style={{ gap: 8 }}>
+              <button className="btn sm" onClick={() => decide(s, 'published')}><Check size={16} /> Préparer un témoignage</button>
+              <button className="btn light sm" onClick={() => decide(s, 'rejected')}><X size={16} /> Ne pas retenir</button>
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }

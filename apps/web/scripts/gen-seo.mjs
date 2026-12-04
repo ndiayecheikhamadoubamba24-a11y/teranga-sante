@@ -17,7 +17,7 @@ const SB_KEY = (env.VITE_SUPABASE_KEY || 'sb_publishable_8pNDm69DoKJ8lgHhDKRivA_
 
 let articles = [];
 try {
-  const r = await fetch(`${SB_URL}/rest/v1/articles?select=id,title,body,category,published_at&published=eq.true&order=published_at.desc`, {
+  const r = await fetch(`${SB_URL}/rest/v1/articles?select=id,title,body,category,published_at&published=eq.true&category=in.(conseil,actualite)&order=published_at.desc`, {
     headers: { apikey: SB_KEY, Authorization: `Bearer ${SB_KEY}` },
     signal: AbortSignal.timeout(10000),
   });

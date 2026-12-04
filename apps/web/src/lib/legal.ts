@@ -46,6 +46,8 @@ export const RETENTION = [
   { what: 'Rendez-vous (code, centre, service, créneau, statut)', how: '24 mois après la date du rendez-vous, puis suppression automatique' },
   { what: 'Profil de jeu (pseudo, avatar, points, badges, langue)', how: 'jusqu’à l’effacement par l’utilisateur, ou 24 mois sans utilisation de l’application' },
   { what: 'Signalements', how: '24 mois après leur envoi, une fois clôturés' },
+  { what: 'Avis sur un centre', how: 'supprimés avec le rendez-vous noté (24 mois après sa date)' },
+  { what: 'Propositions de témoignage', how: '12 mois après l’envoi (le témoignage publié, relu et sans lien avec toi, reste en ligne)' },
   { what: 'Compteur d’usage de l’assistant IA', how: '30 jours' },
   { what: 'Journal d’activité des professionnels', how: '12 mois' },
   { what: 'Compte professionnel', how: 'pendant la durée des fonctions ; supprimé à la demande du centre ou de l’administrateur' },

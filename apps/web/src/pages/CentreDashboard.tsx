@@ -117,6 +117,8 @@ export default function CentreDashboard() {
         </section>
       </div>
 
+      {centreId && <FeedbackCard centreId={centreId} />}
+
       {alerts.map((a) => (
         <Link key={a.id} to="/stocks" className="banner critical">
           <AlertTriangle size={18} color="var(--red)" /> <strong>Alerte :</strong> {a.message}
@@ -124,5 +126,50 @@ export default function CentreDashboard() {
         </Link>
       ))}
     </div>
+  );
+}
+
+type Feedback = { count: number; welcome?: number; privacy?: number; waiting?: number; comments?: { text: string; created_at: string }[] };
+
+/** Avis anonymes des jeunes après leur rendez-vous (90 jours). Sous 5 avis, seul le nombre est montré. */
+function FeedbackCard({ centreId }: { centreId: string }) {
+  const [f, setF] = useState<Feedback | null>(null);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    supabase.rpc('centre_feedback_summary', { p_centre_id: centreId, p_days: 90 }).then(({ data, error: e }) => {
+      if (e) setError(true);
+      else setF(data as Feedback);
+    });
+  }, [centreId]);
+  if (error) return null; // migration pas encore exécutée : la carte n'apparaît pas
+  const Score = ({ label, value }: { label: string; value?: number }) => (
+    <div style={{ display: 'grid', gap: 6 }}>
+      <div className="row small"><span className="spacer">{label}</span><strong style={{ fontVariantNumeric: 'tabular-nums' }}>{value?.toFixed(1)} / 5</strong></div>
+      <div style={{ height: 6, borderRadius: 3, background: 'var(--cream-dark)' }}>
+        <div style={{ width: `${((value ?? 0) / 5) * 100}%`, height: '100%', borderRadius: 3, background: (value ?? 0) < 3 ? 'var(--orange-strong)' : 'var(--green)' }} />
+      </div>
+    </div>
+  );
+  return (
+    <section className="card">
+      <div className="card-head"><h2>Avis des jeunes</h2><span className="small muted">anonymes · 90 derniers jours · {f?.count ?? 0} avis</span></div>
+      {!f ? null : f.count < 5 ? (
+        <p className="small muted" style={{ margin: 0 }}>La synthèse s’affiche à partir de 5 avis, pour qu’aucun jeune ne puisse être reconnu.</p>
+      ) : (
+        <div className="grid grid-2" style={{ alignItems: 'start' }}>
+          <div style={{ display: 'grid', gap: 14 }}>
+            <Score label="Accueil respectueux, sans jugement" value={f.welcome} />
+            <Score label="Confidentialité respectée" value={f.privacy} />
+            <Score label="Temps d’attente acceptable" value={f.waiting} />
+          </div>
+          <div style={{ display: 'grid', gap: 8 }}>
+            <strong className="small">Derniers commentaires</strong>
+            {(f.comments ?? []).length === 0 ? <span className="small muted">Aucun commentaire.</span> : f.comments!.map((c, i) => (
+              <blockquote key={i} className="small" style={{ margin: 0, padding: '8px 12px', background: 'var(--cream)', borderRadius: 8 }}>« {c.text} »</blockquote>
+            ))}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

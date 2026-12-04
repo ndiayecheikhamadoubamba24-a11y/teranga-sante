@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { BackgroundId } from './backgrounds';
 import { TERMS_VERSION } from './legal';
+import { cancelAllReminders } from './notify';
 import { translate, type I18nKey, type Lang } from './i18n';
 import { ensureAnonymousSession, supabase, withTimeout } from './supabase';
 
@@ -18,6 +19,8 @@ export type Player = {
   /** Version des conditions d'utilisation acceptée, et date d'acceptation. */
   termsVersion?: string;
   termsAcceptedAt?: string;
+  /** Région choisie pour le classement (facultatif). */
+  regionId?: number | null;
 };
 
 type Settings = { lang: Lang; shakeToHide: boolean; background?: BackgroundId };
@@ -41,6 +44,8 @@ type Store = {
   saveBooking: (b: LocalBooking) => void;
   /** Efface le compte sur le serveur puis toutes les données du téléphone. Renvoie un message d'erreur, ou null si tout est effacé. */
   eraseAll: () => Promise<string | null>;
+  /** Région pour le classement par région (null pour ne pas participer). */
+  setRegion: (id: number | null) => void;
 };
 
 const KEY = 'teranga.v1';
@@ -88,6 +93,7 @@ async function syncPlayer(p: Player, lang: Lang): Promise<boolean> {
       badges: p.badges,
       terms_version: p.termsVersion ?? null,
       terms_accepted_at: p.termsAcceptedAt ?? null,
+      region_id: p.regionId ?? null,
     }), 8000);
     lastSyncError = error ? explainError(error.message) : null;
     return !error;
@@ -162,6 +168,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       syncNow: () => (player ? syncPlayer(player, settings.lang) : Promise.resolve(false)),
       bookings,
       saveBooking: (b) => setBookings((cur) => [b, ...cur.filter((x) => x.id !== b.id)]),
+      setRegion: (regionId) => {
+        if (!player) return;
+        const next = { ...player, regionId };
+        setPlayer(next);
+        syncPlayer(next, settings.lang);
+      },
       eraseAll: async () => {
         // 1. Sur le serveur : profil, rendez-vous, conversations, messages vocaux (fonction Edge « delete-account »).
         const { data } = await supabase.auth.getSession();
@@ -174,7 +186,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }
           await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
         }
-        // 2. Sur le téléphone : profil, codes, rappel de traitement, réglages, session.
+        // 2. Sur le téléphone : profil, codes, rappel de traitement, carnet, rappels programmés, réglages, session.
+        await cancelAllReminders();
         await AsyncStorage.clear().catch(() => {});
         setPlayer(null);
         setBookings([]);

@@ -5,6 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Header, PrivacyNote } from '../components/ui';
 import type { Centre } from '../data/content';
 import { byDistance, loadCentres, useMyLocation } from '../lib/geo';
+import { redact } from '../lib/redact';
 import { getSyncError, useStore } from '../lib/store';
 import { supabase, withTimeout } from '../lib/supabase';
 import { colors, fonts, radius, shadow, spacing } from '../theme';
@@ -27,8 +28,6 @@ const STATUS: Record<string, { label: string; color: string }> = {
   closed: { label: 'Clôturé', color: colors.muted },
 };
 
-/** Masque numéros et emails : un signalement ne doit identifier personne (même règle que Baobi). */
-const redact = (t: string) => t.replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email masqué]').replace(/(\+?\d[\d\s.-]{7,}\d)/g, '[numéro masqué]');
 
 type Mine = { id: string; category: string; status: string; response: string | null; created_at: string };
 

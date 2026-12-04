@@ -53,6 +53,16 @@ export default function Accueil() {
           <Tile label={t('playLearn')} color={colors.orange} edge={colors.orangeDark} icon="storefront" onPress={() => router.push('/jeu')} />
         </View>
         <Tile wide label={t('treatment')} color={colors.green} edge={colors.greenDark} icon="pill" onPress={() => router.push('/traitement')} />
+        <View style={styles.quick}>
+          <Pressable style={[styles.quickBtn, styles.quickUrgent]} onPress={() => router.push('/risque')} accessibilityRole="button" accessibilityLabel="J’ai pris un risque : que faire dans les 72 heures">
+            <Ionicons name="alert-circle" size={20} color={colors.red} />
+            <Text style={[styles.quickText, { color: colors.red }]}>J’ai pris un risque</Text>
+          </Pressable>
+          <Pressable style={styles.quickBtn} onPress={() => router.push('/autotest')} accessibilityRole="button" accessibilityLabel="Faire un autotest VIH, guidé pas à pas">
+            <Ionicons name="eyedrop-outline" size={20} color={colors.night} />
+            <Text style={styles.quickText}>Faire un autotest</Text>
+          </Pressable>
+        </View>
       </View>
 
       {/* Baobi : accès direct au chatbot « Question sans honte » (M8) */}
@@ -76,6 +86,10 @@ const styles = StyleSheet.create({
   iconBox: { width: 76, height: 76, borderRadius: 38, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', marginBottom: spacing(2) },
   iconWide: { width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' },
   tileText: { fontFamily: fonts.bold, fontSize: 17, color: colors.white, textAlign: 'center', lineHeight: 22 },
+  quick: { flexDirection: 'row', gap: spacing(3) },
+  quickBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing(2), minHeight: 48, backgroundColor: colors.white, borderRadius: radius.lg, borderWidth: 2, borderColor: colors.border, paddingHorizontal: spacing(2), ...shadow },
+  quickUrgent: { borderColor: colors.red },
+  quickText: { fontFamily: fonts.bold, fontSize: 14, color: colors.night, flexShrink: 1 },
   fab: { position: 'absolute', right: spacing(3), bottom: spacing(2), alignItems: 'center' },
   fabBubble: { backgroundColor: colors.white, borderRadius: radius.pill, paddingHorizontal: spacing(3), paddingVertical: spacing(1), ...shadow, marginBottom: -4 },
   fabText: { fontFamily: fonts.bold, fontSize: 12, color: colors.green },

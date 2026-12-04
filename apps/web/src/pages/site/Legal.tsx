@@ -115,7 +115,7 @@ const TREATMENTS: Row[] = [
   },
   {
     name: 'Signalements',
-    data: 'Type de signalement (discrimination, refus de soins, atteinte à la confidentialité, violence, autre), texte libre, région, réponse apportée.',
+    data: 'Type de signalement (discrimination, refus de soins, atteinte à la confidentialité, violence, autre), centre concerné si tu le choisis, texte libre (numéros et emails masqués automatiquement), région, réponse apportée. Tu suis la réponse dans l’application (« Moi → Signaler un problème »).',
     purpose: 'Traiter les signalements et améliorer l’accueil dans les centres.',
     basis: 'Ton consentement exprès, donné en envoyant le signalement.',
     who: 'L’administration nationale et le super administrateur.',
@@ -164,6 +164,7 @@ export function Confidentialite() {
         <li>Ni nom, ni numéro de téléphone, ni email, ni date de naissance pour les jeunes.</li>
         <li>Ni ta position : elle sert seulement, sur ton téléphone, à trier les centres du plus proche au plus loin. Elle n’est jamais envoyée à nos serveurs.</li>
         <li>Ni ton suivi de traitement : le rappel et la plante restent sur ton téléphone.</li>
+        <li>Ni ce que tu indiques dans « J’ai pris un risque », ni le résultat de ton autotest : rien n’est enregistré (seule l’heure de départ du minuteur reste sur ton téléphone).</li>
         <li>Aucun outil de mesure d’audience, aucune publicité, aucun traceur.</li>
       </ul>
 

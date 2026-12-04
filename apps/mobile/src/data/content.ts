@@ -108,6 +108,9 @@ export type Centre = {
   is_free: boolean;
   is_confidential: boolean;
   opening_hours: Record<string, [string, string]>;
+  /** Chargés depuis la base (absents des centres de secours hors ligne). */
+  region_id?: number | null;
+  services?: string[];
 };
 
 export const CENTRES: Centre[] = [

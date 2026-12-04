@@ -1,4 +1,5 @@
 import * as Location from 'expo-location';
+import { Linking, Platform } from 'react-native';
 import { useEffect, useState } from 'react';
 import { CENTRES, type Centre } from '../data/content';
 import { supabase, withTimeout } from './supabase';
@@ -6,11 +7,19 @@ import { supabase, withTimeout } from './supabase';
 export async function loadCentres(): Promise<Centre[]> {
   try {
     const { data, error } = await withTimeout(
-      supabase.from('centres').select('id, name, district, address, lat, lng, is_free, is_confidential, opening_hours').not('lat', 'is', null),
+      supabase.from('centres').select('id, name, district, address, lat, lng, is_free, is_confidential, opening_hours, region_id, services').not('lat', 'is', null),
     );
     if (!error && data?.length) return data as Centre[];
   } catch {}
   return CENTRES;
+}
+
+/** Ouvre l'itinéraire vers un centre dans l'application de cartes du téléphone. */
+export function openItinerary(c: { lat: number; lng: number; name: string }) {
+  const url = Platform.OS === 'android'
+    ? `geo:${c.lat},${c.lng}?q=${c.lat},${c.lng}(${encodeURIComponent(c.name)})`
+    : `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`;
+  Linking.openURL(url).catch(() => {});
 }
 
 export function distanceKm(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {

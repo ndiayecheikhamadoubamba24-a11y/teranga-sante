@@ -34,13 +34,15 @@ servi de référence de bonnes pratiques.
 | Messagerie | `apps/mobile/src/lib/chat.ts`, tables `conversations` et `messages`, bucket `voice` | textes, vocaux, horodatage (**santé**) | consentement exprès |
 | Assistant Baobi | `supabase/functions/ai-chat` → Groq | question et historique (masqués), audio à transcrire ; compteur `ai_usage` | consentement exprès |
 | Questions du jeu | `supabase/functions/ai-quiz` → Gemini | thème choisi par une infirmière (**aucune donnée personnelle**) | — |
-| Signalements | table `reports` (traités dans `apps/web/src/pages/Reports.tsx`) | catégorie, texte, région, réponse | consentement exprès |
+| Signalements | écran `apps/mobile/src/app/signaler.tsx` → table `reports` (traités dans `apps/web/src/pages/Reports.tsx`) | catégorie, centre facultatif, texte (numéros et emails masqués), région, réponse | consentement exprès |
 | Comptes professionnels | `manage-users`, table `pros` | email, nom, rôle, centre, spécialité, langues, présentation, téléphone pro, statut, version des CGU | exécution des CGU |
 | Journal d'activité | table `activity_log` | auteur, action, date | obligation de sécurité |
 | Statistiques | `booking_events`, `chatbot_hits` | région, date, sujet (**anonymes**) | — |
 | Données techniques | journaux Supabase et de l'hébergeur du site | IP, navigateur, dates | obligation de sécurité |
 | Position | `apps/mobile/src/lib/geo.ts` | **reste sur le téléphone**, jamais envoyée | — |
 | Suivi de traitement | `apps/mobile/src/app/traitement.tsx` | **reste sur le téléphone** | — |
+| « J'ai pris un risque » | `apps/mobile/src/app/risque.tsx` | **rien n'est enregistré** | — |
+| Autotest guidé | `apps/mobile/src/app/autotest.tsx` | heure de départ du minuteur, **sur le téléphone** ; disponibilité des autotests par centre (`selftest_points`, sans donnée personnelle) | — |
 
 ## 3. Cookies et traceurs
 

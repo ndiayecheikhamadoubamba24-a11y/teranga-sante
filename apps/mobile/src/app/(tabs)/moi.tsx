@@ -127,6 +127,19 @@ export default function Moi() {
             <Text style={[styles.bookingText, { flex: 1 }]}>Langue</Text>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </Pressable>
+          <Pressable style={styles.setting} onPress={() => router.push('/autotest')} accessibilityRole="button">
+            <Ionicons name="eyedrop-outline" size={22} color={colors.night} />
+            <Text style={[styles.bookingText, { flex: 1 }]}>Autotest VIH guidé</Text>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
+          <Pressable style={styles.setting} onPress={() => router.push('/signaler')} accessibilityRole="button">
+            <Ionicons name="flag-outline" size={22} color={colors.night} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.bookingText}>Signaler un problème</Text>
+              <Text style={styles.bookingSub}>Discrimination, mauvais accueil, confidentialité · anonyme</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
           <Pressable style={styles.setting} onPress={() => router.push('/confidentialite')} accessibilityRole="button">
             <Ionicons name="shield-checkmark-outline" size={22} color={colors.night} />
             <View style={{ flex: 1 }}>

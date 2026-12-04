@@ -183,6 +183,12 @@ export default function Chatbot() {
                       <Text style={styles.aiActionText}>{ACTION_BUTTON[l.action].label}</Text>
                     </Pressable>
                   )}
+                  {l.action === 'urgence' && (
+                    <Pressable onPress={() => { tap(); router.push('/risque'); }} style={[styles.aiAction, { backgroundColor: colors.night }]}>
+                      <Ionicons name="time" size={16} color={colors.white} />
+                      <Text style={styles.aiActionText}>Rapport à risque : que faire maintenant ?</Text>
+                    </Pressable>
+                  )}
                   {l.ai && <Text style={styles.aiNote}>Réponse générée par l’IA · pour ta situation, parle à une infirmière</Text>}
                 </View>
               </View>

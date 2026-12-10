@@ -81,7 +81,8 @@ export function StatusSelect({ value, onChange }: { value: ProStatus; onChange: 
         onChange={(e) => onChange(e.target.value as ProStatus)}
         style={{ border: 0, background: 'transparent', fontWeight: 600, fontSize: 12, color: 'inherit', cursor: 'pointer' }}
       >
-        {(Object.keys(PRO_STATUS) as ProStatus[]).map((k) => (
+        {/* « Hors ligne » est automatique (déconnexion) : il ne se choisit pas. */}
+        {(Object.keys(PRO_STATUS) as ProStatus[]).filter((k) => k !== 'offline' || value === 'offline').map((k) => (
           <option key={k} value={k}>{PRO_STATUS[k].label}</option>
         ))}
       </select>

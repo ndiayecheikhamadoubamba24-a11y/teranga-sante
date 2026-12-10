@@ -7,6 +7,7 @@ export const NURSE_STATUS = {
   online: { label: 'En ligne', color: '#2EA043' },
   busy: { label: 'Occupée', color: colors.sun },
   away: { label: 'Absente', color: '#9B927F' },
+  offline: { label: 'Hors ligne', color: '#B8B0A2' },
 } as const;
 
 export const LANG_NAME: Record<string, string> = { fr: 'Français', wo: 'Wolof', ff: 'Pulaar' };

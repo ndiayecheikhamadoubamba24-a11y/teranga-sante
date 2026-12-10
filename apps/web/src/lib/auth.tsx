@@ -55,7 +55,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await supabase.from('pros').update({ status }).eq('id', pro.id);
     },
     signOut: async () => {
-      if (pro) await supabase.from('pros').update({ status: 'away' }).eq('id', pro.id);
+      // Déconnexion : « Hors ligne » immédiatement pour les jeunes.
+      if (pro) await supabase.from('pros').update({ status: 'offline' }).eq('id', pro.id);
       await supabase.auth.signOut();
     },
   };

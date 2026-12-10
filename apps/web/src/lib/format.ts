@@ -36,6 +36,7 @@ export const PRO_STATUS: Record<ProStatus, { label: string; tone: 'good' | 'warn
   online: { label: 'En ligne', tone: 'good' },
   busy: { label: 'Occupée', tone: 'warning' },
   away: { label: 'Absente', tone: 'muted' },
+  offline: { label: 'Hors ligne', tone: 'muted' },
 };
 
 export const LANG_LABEL: Record<Lang, string> = { fr: 'Français', wo: 'Wolof', ff: 'Pulaar' };

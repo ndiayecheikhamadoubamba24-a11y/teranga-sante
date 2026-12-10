@@ -1,6 +1,8 @@
 import { supabase, withTimeout } from './supabase';
 
-export type ProStatus = 'online' | 'busy' | 'away';
+export type ProStatus = 'online' | 'busy' | 'away' | 'offline';
+/** Joignable maintenant : en ligne ou occupée (pas absente, pas hors ligne). */
+export const isAvailable = (s: ProStatus) => s === 'online' || s === 'busy';
 export type Nurse = {
   id: string; display_name: string; specialty: string | null; bio: string | null; languages: string[]; status: ProStatus; phone: string | null;
   centre_id: string | null; centre_name: string | null; centre_district: string | null; centre_phone: string | null; region_id: number | null;

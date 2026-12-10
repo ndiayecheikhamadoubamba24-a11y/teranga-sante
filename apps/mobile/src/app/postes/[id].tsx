@@ -7,7 +7,7 @@ import { LANG_NAME, NURSE_STATUS, NurseAvatar } from '../../components/NurseAvat
 import { Button, Header, PrivacyNote, tap } from '../../components/ui';
 import { hoursText, todayHours, type Centre } from '../../data/content';
 import { callWithWarning } from '../../lib/call';
-import { loadNurses, type Nurse } from '../../lib/chat';
+import { isAvailable, loadNurses, type Nurse } from '../../lib/chat';
 import { distanceKm, formatKm, loadCentres, useMyLocation } from '../../lib/geo';
 import { getSyncError, useStore } from '../../lib/store';
 import { colors, fonts, radius, shadow, spacing } from '../../theme';
@@ -36,7 +36,7 @@ export default function Poste() {
 
   const [available, others] = useMemo(() => {
     const list = nurses ?? [];
-    return [list.filter((n) => n.status !== 'away'), list.filter((n) => n.status === 'away')];
+    return [list.filter((n) => isAvailable(n.status)), list.filter((n) => !isAvailable(n.status))];
   }, [nurses]);
   const centrePhone = nurses?.find((n) => n.centre_phone)?.centre_phone ?? null;
 
@@ -61,7 +61,7 @@ export default function Poste() {
 
   const NurseCard = ({ n }: { n: Nurse }) => {
     const st = NURSE_STATUS[n.status];
-    const away = n.status === 'away';
+    const away = !isAvailable(n.status);
     return (
       <View style={[styles.nurse, away && { opacity: 0.7 }]}>
         <Pressable style={styles.nurseTop} onPress={() => router.push({ pathname: '/infirmieres/[id]', params: { id: n.id } })} accessibilityLabel={`Profil de ${n.display_name}`}>
@@ -128,7 +128,7 @@ export default function Poste() {
             {available.map((n) => <NurseCard key={n.id} n={n} />)}
             {others.length > 0 && (
               <>
-                <Text style={styles.subsection}>Absentes pour le moment</Text>
+                <Text style={styles.subsection}>Absentes ou hors ligne pour le moment</Text>
                 {others.map((n) => <NurseCard key={n.id} n={n} />)}
               </>
             )}

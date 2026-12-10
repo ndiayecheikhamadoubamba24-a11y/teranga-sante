@@ -7,7 +7,7 @@ import { LANG_NAME, NURSE_STATUS, NurseAvatar } from '../../components/NurseAvat
 import { Button, Header, PrivacyNote, tap } from '../../components/ui';
 import { callWithWarning } from '../../lib/call';
 import { todayHours, type Centre } from '../../data/content';
-import { loadNurses, loadOpenConversation, myUserId, type Nurse } from '../../lib/chat';
+import { isAvailable, loadNurses, loadOpenConversation, myUserId, type Nurse } from '../../lib/chat';
 import { loadCentres } from '../../lib/geo';
 import { useStore } from '../../lib/store';
 import { supabase } from '../../lib/supabase';
@@ -68,7 +68,7 @@ export default function InfirmiereProfil() {
   }
 
   // Numéro professionnel de l'infirmière si elle l'a renseigné et qu'elle est disponible, sinon l'accueil du poste.
-  const callNumber = nurse && nurse.status !== 'away' && nurse.phone ? nurse.phone : nurse?.centre_phone ?? null;
+  const callNumber = nurse && isAvailable(nurse.status) && nurse.phone ? nurse.phone : nurse?.centre_phone ?? null;
   function call() {
     if (!nurse || !callNumber) return;
     const who = callNumber === nurse.phone ? nurse.display_name : `${nurse.centre_name} (demande ${nurse.display_name})`;
@@ -91,7 +91,8 @@ export default function InfirmiereProfil() {
   const st = NURSE_STATUS[nurse.status];
   const availability = nurse.status === 'online'
     ? 'Répond en général en moins de 30 min'
-    : nurse.status === 'busy' ? 'Occupée en ce moment, elle te répondra rapidement' : 'Absente : elle te répondra dès son retour';
+    : nurse.status === 'busy' ? 'Occupée en ce moment, elle te répondra rapidement'
+    : nurse.status === 'offline' ? 'Hors ligne : elle te répondra dès sa prochaine connexion' : 'Absente : elle te répondra dès son retour';
   const hours = centre ? todayHours(centre) : null;
 
   return (

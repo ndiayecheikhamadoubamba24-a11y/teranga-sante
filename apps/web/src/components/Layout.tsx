@@ -2,7 +2,7 @@ import {
   BarChart3, Bell, Building2, CalendarDays, ClipboardList, FileText, HelpCircle, Home, LayoutDashboard, Lock, LogOut, MessageCircle, Package, ScrollText, ShieldAlert,
   User, Users, UsersRound,
 } from 'lucide-react';
-import { type ReactNode, useCallback, useEffect, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { useMeta } from '../lib/meta';
@@ -90,9 +90,33 @@ function CentreSwitcher() {
   );
 }
 
+/**
+ * Présence : un signe de vie chaque minute tant que l'espace pro est ouvert (et au retour sur l'onglet).
+ * Sans signe de vie depuis 3 minutes (navigateur fermé sans se déconnecter), les jeunes voient « Hors ligne ».
+ * Une personne qui revient alors qu'elle était « Hors ligne » repasse « En ligne ».
+ */
+function usePresence(proId: string | undefined, status: string | undefined, refresh: () => Promise<void>) {
+  // Valeurs courantes gardées en référence : l'effet ne dépend que de la personne connectée.
+  const latest = useRef({ status, refresh });
+  latest.current = { status, refresh };
+  useEffect(() => {
+    if (!proId) return;
+    const beat = async () => {
+      const { data, error } = await supabase.rpc('pro_heartbeat', { p_online: false });
+      if (!error && typeof data === 'string' && data !== latest.current.status) latest.current.refresh();
+    };
+    beat();
+    const id = window.setInterval(beat, 60_000);
+    const onVisible = () => { if (document.visibilityState === 'visible') beat(); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { window.clearInterval(id); document.removeEventListener('visibilitychange', onVisible); };
+  }, [proId]);
+}
+
 export function Layout() {
   useMeta({ title: 'Espace professionnel', noindex: true });
-  const { loading, session, pro, setStatus, signOut } = useAuth();
+  const { loading, session, pro, setStatus, signOut, refresh } = useAuth();
+  usePresence(pro?.id, pro?.status, refresh);
   const navigate = useNavigate();
   const toast = useToast();
   const isNurse = pro?.role === 'nurse';

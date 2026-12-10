@@ -25,7 +25,8 @@ export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
 });
 
 export type ProRole = 'nurse' | 'manager' | 'national_admin' | 'super_admin';
-export type ProStatus = 'online' | 'busy' | 'away';
+/** « offline » : déconnecté·e, ou plus de signe de vie depuis 3 min (mis automatiquement, jamais choisi). */
+export type ProStatus = 'online' | 'busy' | 'away' | 'offline';
 export type Service = 'screening' | 'consultation' | 'prep' | 'selftest_pickup' | 'counselling';
 export type BookingStatus = 'pending' | 'confirmed' | 'attended' | 'no_show' | 'cancelled';
 export type Lang = 'fr' | 'wo' | 'ff';

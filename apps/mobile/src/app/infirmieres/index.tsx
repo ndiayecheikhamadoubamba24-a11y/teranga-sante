@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Baobi } from '../../components/Baobi';
 import { Bubble, Button, Chip, Header, PrivacyNote, tap } from '../../components/ui';
 import { hoursText, todayHours, type Centre } from '../../data/content';
-import { loadNurses, type Nurse } from '../../lib/chat';
+import { isAvailable, loadNurses, type Nurse } from '../../lib/chat';
 import { byDistance, formatKm, loadCentres, useMyLocation } from '../../lib/geo';
 import { getSyncError, useStore } from '../../lib/store';
 import { colors, fonts, radius, shadow, spacing } from '../../theme';
@@ -45,7 +45,7 @@ export default function PostesProches() {
     return byDistance(centres ?? [], me)
       .map((c) => {
         const list = nurses.filter((n) => n.centre_id === c.id);
-        return { ...c, nurses: list, available: list.filter((n) => n.status !== 'away').length };
+        return { ...c, nurses: list, available: list.filter((n) => isAvailable(n.status)).length };
       })
       .filter((c) => !s || `${c.name} ${c.district ?? ''} ${c.address ?? ''}`.toLowerCase().includes(s))
       .filter((c) => !onlyOpen || todayHours(c).open)

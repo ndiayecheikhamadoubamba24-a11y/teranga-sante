@@ -48,6 +48,7 @@ export default function Login() {
     }
     logAction('auth.password_changed');
     if (pro) await acceptTerms(pro.id);
+    await supabase.rpc('pro_heartbeat', { p_online: true }); // première connexion terminée : « En ligne »
     await refresh();
     setBusy(false);
     if (pro) navigate(HOME_BY_ROLE[pro.role], { replace: true });
@@ -69,6 +70,8 @@ export default function Login() {
       setBusy(false);
       return setError('Ce compte n’a pas accès à l’espace professionnel.');
     }
+    // Connexion : « En ligne » automatiquement (sans effet tant que le mot de passe provisoire n'est pas changé).
+    if (!p.must_change_password) await supabase.rpc('pro_heartbeat', { p_online: true });
     await refresh();
     setBusy(false);
     if (p.must_change_password) return; // l'écran « nouveau mot de passe » s'affiche

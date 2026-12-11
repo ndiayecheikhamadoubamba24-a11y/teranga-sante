@@ -15,7 +15,7 @@ Application ludique et confidentielle (VIH, jeunes 18–35 ans, Sénégal).
 1. Dashboard Supabase → **SQL Editor** → exécuter dans l'ordre :
    `supabase/migrations/20261114000000_init.sql`, `20261115000000_admin.sql`, `20261116000000_chat.sql`,
    `20261117000000_super_admin_role.sql` **(seul, puis cliquer Run)**, `20261117000100_super_admin.sql`, `20261118000000_temp_password.sql`,
-   `20261119000000_site.sql`, `20261120000000_team.sql`, `20261121000000_nurses.sql`, `20261122000000_ai.sql`, `20261123000000_nurse_phone.sql`, `20261124000000_privacy.sql`, `20261125000000_selftest_points.sql`, `20261126000000_enrichment.sql`, `20261127000000_presence_enum.sql` **(seul, puis cliquer Run)**, `20261127000100_presence.sql`, puis `supabase/seed.sql` (données fictives).
+   `20261119000000_site.sql`, `20261120000000_team.sql`, `20261121000000_nurses.sql`, `20261122000000_ai.sql`, `20261123000000_nurse_phone.sql`, `20261124000000_privacy.sql`, `20261125000000_selftest_points.sql`, `20261126000000_enrichment.sql`, `20261127000000_presence_enum.sql` **(seul, puis cliquer Run)**, `20261127000100_presence.sql`, `20261128000000_messaging_fix.sql`, puis `supabase/seed.sql` (données fictives).
 2. **Authentication → Sign In / Providers** → activer **Allow anonymous sign-ins** (usagers sans compte, pseudo uniquement).
 3. Comptes et données de démo (6 mois de rendez-vous, 14 régions, conversations, signalements) — en local, avec la clé secrète :
    ```bash

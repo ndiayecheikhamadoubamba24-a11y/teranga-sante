@@ -33,11 +33,14 @@ export async function loadNurses(): Promise<Nurse[]> {
   return (data as Nurse[]) ?? [];
 }
 
-/** Dernière conversation ouverte du jeune (une seule à la fois). */
-export async function loadOpenConversation(playerId: string): Promise<Conversation | null> {
-  const { data } = await withTimeout(
-    supabase.from('conversations').select('*').eq('player_id', playerId).eq('closed', false).order('last_message_at', { ascending: false }).limit(1).maybeSingle(),
-  );
+/**
+ * Conversation ouverte du jeune. Avec `nurseId` : UNIQUEMENT celle avec cette infirmière (une discussion par
+ * infirmière), jamais celle d'une autre. Sans `nurseId` : la plus récente.
+ */
+export async function loadOpenConversation(playerId: string, nurseId?: string | null): Promise<Conversation | null> {
+  let q = supabase.from('conversations').select('*').eq('player_id', playerId).eq('closed', false);
+  if (nurseId) q = q.eq('nurse_id', nurseId);
+  const { data } = await withTimeout(q.order('last_message_at', { ascending: false }).limit(1).maybeSingle());
   return (data as Conversation | null) ?? null;
 }
 

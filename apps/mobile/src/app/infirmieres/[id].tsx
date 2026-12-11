@@ -1,13 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LANG_NAME, NURSE_STATUS, NurseAvatar } from '../../components/NurseAvatar';
 import { Button, Header, PrivacyNote, tap } from '../../components/ui';
 import { callWithWarning } from '../../lib/call';
 import { todayHours, type Centre } from '../../data/content';
-import { isAvailable, loadNurses, loadOpenConversation, myUserId, type Nurse } from '../../lib/chat';
+import { isAvailable, loadNurses, type Nurse } from '../../lib/chat';
 import { loadCentres } from '../../lib/geo';
 import { useStore } from '../../lib/store';
 import { supabase } from '../../lib/supabase';
@@ -48,16 +48,7 @@ export default function InfirmiereProfil() {
   async function ask() {
     if (!nurse) return;
     tap();
-    // Une seule discussion à la fois : si elle existe déjà avec une autre infirmière, on la propose.
-    const me = await myUserId();
-    const open = me ? await loadOpenConversation(me).catch(() => null) : null;
-    if (open && open.nurse_id && open.nurse_id !== nurse.id) {
-      Alert.alert('Discussion en cours', 'Tu as déjà une discussion ouverte avec une autre infirmière. Termine-la ou continue-la.', [
-        { text: 'Continuer ma discussion', onPress: () => router.push('/discussion') },
-        { text: 'Annuler', style: 'cancel' },
-      ]);
-      return;
-    }
+    // Une discussion par infirmière : on ouvre celle avec CETTE infirmière (ou une nouvelle).
     router.push({ pathname: '/discussion', params: { nurse: nurse.id } });
   }
 

@@ -45,14 +45,15 @@ export default function Discussion() {
       const id = await myUserId();
       if (!ok || !id) throw new Error('offline');
       setMe(id);
-      const [n, c] = await Promise.all([loadNurses(), loadOpenConversation(id)]);
+      // Infirmière choisie : SA conversation (ou une nouvelle avec elle), jamais celle d'une autre infirmière.
+      const [n, c] = await Promise.all([loadNurses(), loadOpenConversation(id, params.nurse ?? null)]);
       setNurses(n);
       setConv(c);
     } catch {
       setError(getSyncError());
       setConv(null);
     }
-  }, [syncNow]);
+  }, [syncNow, params.nurse]);
   useEffect(() => {
     init();
   }, [init]);

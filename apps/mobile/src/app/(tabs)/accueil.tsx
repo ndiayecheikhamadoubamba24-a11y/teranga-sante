@@ -35,7 +35,7 @@ function Tile({ label, color, edge, icon, onPress, wide }: TileProps) {
 
 // Écran 3 — Écran principal : 3 parcours (Je me fais dépister / Je joue et j'apprends / Je me soigne).
 export default function Accueil() {
-  const { t, player, ready } = useStore();
+  const { t, player, ready, settings } = useStore();
   if (ready && !player) return <Redirect href="/" />;
 
   return (
@@ -53,6 +53,18 @@ export default function Accueil() {
           <Tile label={t('playLearn')} color={colors.orange} edge={colors.orangeDark} icon="storefront" onPress={() => router.push('/jeu')} />
         </View>
         <Tile wide label={t('treatment')} color={colors.green} edge={colors.greenDark} icon="pill" onPress={() => router.push('/traitement')} />
+        {settings.hivPositive ? (
+        <View style={styles.quick}>
+          <Pressable style={[styles.quickBtn, { borderColor: colors.green }]} onPress={() => router.push('/suivi')} accessibilityRole="button" accessibilityLabel="Mon suivi : traitement, bilans, conseils">
+            <Ionicons name="heart" size={20} color={colors.green} />
+            <Text style={[styles.quickText, { color: colors.greenDark }]}>Mon suivi</Text>
+          </Pressable>
+          <Pressable style={styles.quickBtn} onPress={() => router.push('/infirmieres')} accessibilityRole="button" accessibilityLabel="Écrire à une infirmière">
+            <Ionicons name="chatbubbles-outline" size={20} color={colors.night} />
+            <Text style={styles.quickText}>Une infirmière</Text>
+          </Pressable>
+        </View>
+        ) : (
         <View style={styles.quick}>
           <Pressable style={[styles.quickBtn, styles.quickUrgent]} onPress={() => router.push('/risque')} accessibilityRole="button" accessibilityLabel="J’ai pris un risque : que faire dans les 72 heures">
             <Ionicons name="alert-circle" size={20} color={colors.red} />
@@ -63,6 +75,7 @@ export default function Accueil() {
             <Text style={styles.quickText}>Faire un autotest</Text>
           </Pressable>
         </View>
+        )}
       </View>
 
       {/* Baobi : accès direct au chatbot « Question sans honte » (M8) */}

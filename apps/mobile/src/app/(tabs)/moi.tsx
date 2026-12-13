@@ -133,11 +133,19 @@ export default function Moi() {
             <Text style={[styles.bookingText, { flex: 1 }]}>Langue</Text>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </Pressable>
+          <Pressable style={styles.setting} onPress={() => router.push(settings.hivPositive ? '/suivi' : '/apres-test')} accessibilityRole="button">
+            <Ionicons name={settings.hivPositive ? 'heart-outline' : 'medkit-outline'} size={22} color={colors.night} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.bookingText}>{settings.hivPositive ? 'Mon suivi' : 'Après mon test'}</Text>
+              <Text style={styles.bookingSub}>{settings.hivPositive ? 'Traitement, bilans, conseils · reste sur ton téléphone' : 'Que faire si c’est négatif, positif ou pas clair · je vis déjà avec le VIH'}</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
           <Pressable style={styles.setting} onPress={() => router.push('/carnet')} accessibilityRole="button">
             <Ionicons name="calendar-number-outline" size={22} color={colors.night} />
             <View style={{ flex: 1 }}>
-              <Text style={styles.bookingText}>Mon carnet de dépistage</Text>
-              <Text style={styles.bookingSub}>Dernier test, PrEP et rappels discrets</Text>
+              <Text style={styles.bookingText}>{settings.hivPositive ? 'Mon carnet de suivi' : 'Mon carnet de dépistage'}</Text>
+              <Text style={styles.bookingSub}>{settings.hivPositive ? 'Bilans, renouvellement du traitement, rappels discrets' : 'Dernier test, PrEP et rappels discrets'}</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </Pressable>

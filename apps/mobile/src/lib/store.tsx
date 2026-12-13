@@ -23,7 +23,10 @@ export type Player = {
   regionId?: number | null;
 };
 
-type Settings = { lang: Lang; shakeToHide: boolean; background?: BackgroundId };
+// Réglages : enregistrés UNIQUEMENT sur le téléphone, jamais synchronisés (contrairement au profil de jeu).
+// `hivPositive` : la personne a indiqué vivre avec le VIH ; l'app adapte ses écrans. Donnée très sensible :
+// elle ne quitte jamais le téléphone et s'efface avec « Effacer toutes mes données ».
+type Settings = { lang: Lang; shakeToHide: boolean; background?: BackgroundId; hivPositive?: boolean };
 
 export type LocalBooking = { id: string; code: string; centreName: string; startsAt: string; status: string };
 
@@ -35,6 +38,8 @@ type Store = {
   setLang: (l: Lang) => void;
   setShakeToHide: (v: boolean) => void;
   setBackground: (b: BackgroundId) => void;
+  /** « Je vis avec le VIH » : adapte l'app (local uniquement). */
+  setHivPositive: (v: boolean) => void;
   /** Crée ou modifie le profil ; `acceptTerms` enregistre l'acceptation de la version en vigueur des CGU. */
   createPlayer: (pseudo: string, avatar: AvatarConfig, acceptTerms?: boolean) => Promise<void>;
   recordGame: (pointsWon: number, correct: number, total: number) => Promise<{ streak: number; newBadges: string[] }>;
@@ -163,6 +168,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setLang: (lang) => setSettings((s) => ({ ...s, lang })),
       setShakeToHide: (shakeToHide) => setSettings((s) => ({ ...s, shakeToHide })),
       setBackground: (background) => setSettings((s) => ({ ...s, background })),
+      setHivPositive: (hivPositive) => setSettings((s) => ({ ...s, hivPositive })),
       createPlayer,
       recordGame,
       syncNow: () => (player ? syncPlayer(player, settings.lang) : Promise.resolve(false)),

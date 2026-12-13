@@ -190,6 +190,7 @@ export default function Autotest() {
                 <Text style={styles.text}>Le test n’a pas fonctionné, quel que soit le trait T. Refais-le avec un nouveau kit.</Text>
               </View>
             </View>
+            <Button label="Que faire après mon résultat ?" icon="arrow-forward" onPress={() => router.push('/apres-test')} />
           </>
         )}
 

@@ -179,6 +179,8 @@ export function Confidentialite() {
         <li>Ni ta position : elle sert seulement, sur ton téléphone, à trier les centres du plus proche au plus loin. Elle n’est jamais envoyée à nos serveurs.</li>
         <li>Ni ton suivi de traitement : le rappel et la plante restent sur ton téléphone.</li>
         <li>Ni ton carnet de dépistage et de PrEP : il reste sur ton téléphone, et ses rappels sont programmés sur ton téléphone avec un texte neutre.</li>
+        <li>Ni ton statut VIH : si tu indiques vivre avec le VIH, ce choix adapte seulement l’application (« Mon suivi », bilans, renouvellement du traitement) et reste sur ton téléphone. Ni nous ni les soignants ne le voyons.</li>
+        <li>Ni le résultat que tu choisis dans « Après mon test » : il n’est enregistré nulle part.</li>
         <li>Ni ce que tu indiques dans « J’ai pris un risque », ni le résultat de ton autotest : rien n’est enregistré (seule l’heure de départ du minuteur reste sur ton téléphone).</li>
         <li>Aucun outil de mesure d’audience, aucune publicité, aucun traceur.</li>
       </ul>

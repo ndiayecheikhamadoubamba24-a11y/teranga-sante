@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Chip, Header, PrivacyNote } from '../components/ui';
+import { useStore } from '../lib/store';
 import { askReminderPermission, cancelReminder, remindersSupported, scheduleReminder } from '../lib/notify';
 import { colors, fonts, radius, shadow, spacing } from '../theme';
 
@@ -18,9 +19,14 @@ type Carnet = {
   prep: boolean;                // prend la PrEP
   prepLast: string | null;      // date approximative de la dernière ordonnance PrEP
   remind: boolean;
-  ids: { test?: string | null; prep?: string | null };
+  // Mode « je vis avec le VIH » (réglage local) : bilans de suivi et renouvellement du traitement.
+  bilanLast: string | null;     // date approximative du dernier bilan (charge virale)
+  bilanEvery: 3 | 6 | 12;       // rythme indiqué par le médecin, en mois
+  arvLast: string | null;       // date approximative du dernier retrait de traitement
+  arvEvery: 1 | 2 | 3;          // durée couverte par un retrait, en mois
+  ids: { test?: string | null; prep?: string | null; bilan?: string | null; arv?: string | null };
 };
-const EMPTY: Carnet = { lastTest: null, never: false, every: 6, prep: false, prepLast: null, remind: false, ids: {} };
+const EMPTY: Carnet = { lastTest: null, never: false, every: 6, prep: false, prepLast: null, remind: false, bilanLast: null, bilanEvery: 6, arvLast: null, arvEvery: 1, ids: {} };
 
 const monthsAgo = (m: number) => { const d = new Date(); d.setMonth(d.getMonth() - m); return d.toISOString(); };
 const addMonths = (iso: string, m: number) => { const d = new Date(iso); d.setMonth(d.getMonth() + m); return d; };
@@ -36,6 +42,8 @@ const LAST = [
 ];
 
 export default function CarnetScreen() {
+  const { settings } = useStore();
+  const positive = !!settings.hivPositive;
   const [c, setC] = useState<Carnet | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
@@ -50,7 +58,12 @@ export default function CarnetScreen() {
     const ids: Carnet['ids'] = {};
     await cancelReminder(c.ids.test);
     await cancelReminder(c.ids.prep);
-    if (next.remind) {
+    await cancelReminder(c.ids.bilan);
+    await cancelReminder(c.ids.arv);
+    if (next.remind && positive) {
+      if (next.bilanLast) ids.bilan = await scheduleReminder(addMonths(next.bilanLast, next.bilanEvery));
+      if (next.arvLast) ids.arv = await scheduleReminder(addMonths(next.arvLast, next.arvEvery));
+    } else if (next.remind) {
       if (!next.never && next.lastTest) ids.test = await scheduleReminder(addMonths(next.lastTest, next.every));
       if (next.prep && next.prepLast) ids.prep = await scheduleReminder(addMonths(next.prepLast, 3));
     }
@@ -72,11 +85,44 @@ export default function CarnetScreen() {
   const nextTest = !c.never && c.lastTest ? addMonths(c.lastTest, c.every) : null;
   const due = c.never || (nextTest != null && nextTest.getTime() <= Date.now());
   const nextPrep = c.prep && c.prepLast ? addMonths(c.prepLast, 3) : null;
+  const nextBilan = c.bilanLast ? addMonths(c.bilanLast, c.bilanEvery) : null;
+  const nextArv = c.arvLast ? addMonths(c.arvLast, c.arvEvery) : null;
+  const near = (iso: string | null, m: number) => iso != null && Math.abs(new Date(iso).getTime() - new Date(monthsAgo(m)).getTime()) < 86400000 * 3;
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Header title="Mon carnet" subtitle="Dépistage et PrEP · reste sur ton téléphone" />
+      <Header title="Mon carnet" subtitle={positive ? 'Bilans et traitement · reste sur ton téléphone' : 'Dépistage et PrEP · reste sur ton téléphone'} />
       <ScrollView contentContainerStyle={styles.content}>
+        {positive ? (
+          <>
+            <View style={[styles.card, nextBilan != null && nextBilan.getTime() <= Date.now() && { borderWidth: 2, borderColor: colors.orange }]}>
+              <Text style={styles.title}>Prochain bilan conseillé</Text>
+              <Text style={styles.big}>{nextBilan ? fmt(nextBilan) : 'Indique ton dernier bilan'}</Text>
+              {nextArv && <Text style={styles.small}>Renouveler mon traitement : {fmt(nextArv)}</Text>}
+            </View>
+
+            <Text style={styles.q}>Mon dernier bilan (charge virale)</Text>
+            <View style={styles.chips}>
+              {[{ label: 'Ce mois-ci', m: 0.5 }, { label: 'Il y a 3 mois', m: 3 }, { label: 'Il y a 6 mois', m: 6 }, { label: 'Il y a un an', m: 12 }].map((l) => <Chip key={l.label} label={l.label} active={near(c.bilanLast, l.m)} onPress={() => update({ bilanLast: monthsAgo(l.m) })} />)}
+            </View>
+            <Text style={styles.q}>Un bilan tous les</Text>
+            <View style={styles.chips}>
+              {([3, 6, 12] as const).map((m) => <Chip key={m} label={`${m} mois`} active={c.bilanEvery === m} onPress={() => update({ bilanEvery: m })} />)}
+            </View>
+            <Text style={styles.note}>Choisis le rythme que t’a indiqué ton médecin.</Text>
+
+            <Text style={styles.q}>J’ai récupéré mon traitement</Text>
+            <View style={styles.chips}>
+              {[{ label: 'Aujourd’hui', m: 0 }, { label: 'Il y a 2 semaines', m: 0.5 }, { label: 'Il y a 1 mois', m: 1 }].map((l) => <Chip key={l.label} label={l.label} active={near(c.arvLast, l.m)} onPress={() => update({ arvLast: monthsAgo(l.m) })} />)}
+            </View>
+            <Text style={styles.q}>Pour une durée de</Text>
+            <View style={styles.chips}>
+              {([1, 2, 3] as const).map((m) => <Chip key={m} label={`${m} mois`} active={c.arvEvery === m} onPress={() => update({ arvEvery: m })} />)}
+            </View>
+            <Button label="Rappel quotidien de mon traitement" icon="medical" variant="light" small onPress={() => router.push('/traitement')} />
+          </>
+        ) : (
+          <>
         <View style={[styles.card, due && { borderWidth: 2, borderColor: colors.orange }]}>
           <Text style={styles.title}>{due ? 'C’est le moment de faire un test' : nextTest ? 'Prochain test conseillé' : 'Ton prochain test'}</Text>
           <Text style={styles.big}>{c.never ? 'Dès que possible' : nextTest ? fmt(nextTest) : 'Indique ton dernier test'}</Text>
@@ -111,6 +157,8 @@ export default function CarnetScreen() {
               {[0, 1, 2].map((m) => <Chip key={m} label={m === 0 ? 'Ce mois-ci' : `Il y a ${m} mois`} active={c.prepLast != null && Math.abs(new Date(c.prepLast).getTime() - new Date(monthsAgo(m)).getTime()) < 86400000 * 3} onPress={() => update({ prepLast: monthsAgo(m) })} />)}
             </View>
             {nextPrep && <Text style={styles.note}>Renouvellement conseillé : {fmt(nextPrep)}</Text>}
+          </>
+        )}
           </>
         )}
 

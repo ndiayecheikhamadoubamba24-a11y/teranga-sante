@@ -19,6 +19,7 @@ const POINTS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'sparkles-outline', title: 'Baobi utilise une intelligence artificielle', text: 'Tes questions sont envoyées à Groq (États-Unis) pour obtenir une réponse. Les numéros et emails sont masqués avant l’envoi, et la discussion n’est pas enregistrée chez nous.' },
   { icon: 'time-outline', title: 'Rien n’est gardé pour toujours', text: 'Conversations supprimées 12 mois après le dernier message, rendez-vous 24 mois après leur date, profil après 24 mois sans utilisation.' },
   { icon: 'leaf-outline', title: 'Ton suivi de traitement ne quitte pas ton téléphone', text: 'Le rappel et la plante sont enregistrés uniquement sur ton téléphone.' },
+  { icon: 'heart-outline', title: 'Ton statut VIH reste sur ton téléphone', text: 'Si tu indiques vivre avec le VIH, ce choix sert seulement à adapter l’application. Il n’est jamais envoyé : ni nous, ni les infirmières ne le voient. « Tout effacer » le supprime.' },
 ];
 
 export default function Confidentialite() {

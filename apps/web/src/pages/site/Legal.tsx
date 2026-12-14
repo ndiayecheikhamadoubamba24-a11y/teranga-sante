@@ -239,7 +239,7 @@ export function Confidentialite() {
         <li><strong>retirer ton consentement</strong>, sans que cela remette en cause ce qui a été fait avant.</li>
       </ul>
       <p>
-        <strong>Le plus simple : dans l’application, onglet « Moi » → « Effacer toutes mes données ».</strong> Tout est supprimé
+        <strong>Le plus simple : dans l’application, onglet « Moi » → « Supprimer mon compte ».</strong> Tout est supprimé
         immédiatement : profil, rendez-vous, conversations et messages vocaux. Comme nous ne connaissons pas ton identité, c’est aussi
         le moyen le plus sûr.
       </p>
@@ -268,7 +268,7 @@ export function Confidentialite() {
       </table>
       <p>
         Dans l’application, ton profil, tes codes de rendez-vous et tes réglages sont enregistrés sur ton téléphone. Ils sont effacés
-        avec « Effacer toutes mes données » ou en désinstallant l’application.
+        avec « Supprimer mon compte » ou en désinstallant l’application.
       </p>
 
       <h2>Âge</h2>
@@ -345,7 +345,7 @@ export function Cgu() {
 
       <h2>7. Fin d’utilisation</h2>
       <p>
-        Tu peux arrêter à tout moment : « Moi » → « Effacer toutes mes données » supprime immédiatement ton profil, tes rendez-vous et
+        Tu peux arrêter à tout moment : « Moi » → « Supprimer mon compte » supprime immédiatement ton profil, tes rendez-vous et
         tes conversations. En cas de manquement grave à ces conditions, un compte peut être suspendu ou supprimé. Le compte d’un
         professionnel est désactivé quand il quitte ses fonctions. Les durées de conservation sont indiquées dans la{' '}
         <Link to="/confidentialite">politique de confidentialité</Link>.

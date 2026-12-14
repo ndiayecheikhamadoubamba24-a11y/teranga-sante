@@ -43,7 +43,7 @@ servi de référence de bonnes pratiques.
 | Suivi de traitement | `apps/mobile/src/app/traitement.tsx` | **reste sur le téléphone** | — |
 | « J'ai pris un risque » | `apps/mobile/src/app/risque.tsx` | **rien n'est enregistré** | — |
 | Carnet de dépistage et PrEP | `apps/mobile/src/app/carnet.tsx` | dates approximatives, rythme, rappels : **sur le téléphone** (notifications locales au texte neutre) | — |
-| « Je vis avec le VIH » (adaptation) | `apps/mobile/src/lib/store.tsx` (`settings.hivPositive`), `suivi.tsx` | statut déclaré : **sur le téléphone uniquement**, jamais synchronisé (absent de `syncPlayer`), effacé par « Tout effacer » ; carnet en mode bilans / renouvellement ARV | — |
+| « Je vis avec le VIH » (adaptation) | `apps/mobile/src/lib/store.tsx` (`settings.hivPositive`), `suivi.tsx` | statut déclaré : **sur le téléphone uniquement**, jamais synchronisé (absent de `syncPlayer`), effacé par « Supprimer mon compte » ; carnet en mode bilans / renouvellement ARV | — |
 | « Après mon test » | `apps/mobile/src/app/apres-test.tsx` | résultat choisi : **non enregistré** (état d'écran) | — |
 | Avis sur un centre | `apps/mobile/src/app/avis/[id].tsx` → `centre_feedback` (via `rate_booking`) | 3 notes, commentaire facultatif masqué ; synthèse à partir de 5 avis | consentement exprès |
 | Propositions de témoignage | `apps/mobile/src/app/temoigner.tsx` → `story_submissions` | texte masqué, statut ; supprimé après 12 mois | consentement exprès |

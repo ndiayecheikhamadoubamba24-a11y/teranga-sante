@@ -190,7 +190,15 @@ export default function Moi() {
             <Ionicons name="shield-checkmark-outline" size={22} color={colors.night} />
             <View style={{ flex: 1 }}>
               <Text style={styles.bookingText}>Mes données et confidentialité</Text>
-              <Text style={styles.bookingSub}>Ce qui est enregistré · Effacer toutes mes données</Text>
+              <Text style={styles.bookingSub}>Ce qui est enregistré, tes droits</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
+          </Pressable>
+          <Pressable style={styles.setting} onPress={() => router.push({ pathname: '/confidentialite', params: { supprimer: '1' } })} accessibilityRole="button">
+            <Ionicons name="trash-outline" size={22} color={colors.red} />
+            <View style={{ flex: 1 }}>
+              <Text style={[styles.bookingText, { color: colors.red }]}>Supprimer mon compte</Text>
+              <Text style={styles.bookingSub}>Tout est effacé, sur le serveur et sur ce téléphone</Text>
             </View>
             <Ionicons name="chevron-forward" size={20} color={colors.muted} />
           </Pressable>

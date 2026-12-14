@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import type { BackgroundId } from './backgrounds';
 import { TERMS_VERSION } from './legal';
+import { deleteServerAccount } from './account';
 import { cancelAllReminders } from './notify';
 import { translate, type I18nKey, type Lang } from './i18n';
 import { ensureAnonymousSession, supabase, withTimeout } from './supabase';
@@ -181,15 +182,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         syncPlayer(next, settings.lang);
       },
       eraseAll: async () => {
-        // 1. Sur le serveur : profil, rendez-vous, conversations, messages vocaux (fonction Edge « delete-account »).
+        // 1. Sur le serveur : vocaux, puis compte (profil, rendez-vous, conversations, messages par cascade).
         const { data } = await supabase.auth.getSession();
         if (data.session) {
-          try {
-            const { error } = await withTimeout(supabase.functions.invoke('delete-account', { method: 'POST' }), 15000);
-            if (error) return 'L’effacement sur le serveur a échoué. Vérifie ta connexion internet puis réessaie : rien n’a été effacé.';
-          } catch {
-            return 'Serveur injoignable. Vérifie ta connexion internet puis réessaie : rien n’a été effacé.';
-          }
+          const err = await deleteServerAccount(data.session.user.id);
+          if (err) return err;
           await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
         }
         // 2. Sur le téléphone : profil, codes, rappel de traitement, carnet, rappels programmés, réglages, session.

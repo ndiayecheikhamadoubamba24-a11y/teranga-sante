@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { useState } from 'react';
-import { Alert, Linking, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { Alert, Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, Header } from '../components/ui';
 import { LEGAL_PAGES, openLegal, PRIVACY_EMAIL, SITE_URL } from '../lib/legal';
@@ -19,11 +19,14 @@ const POINTS: { icon: IconName; title: string; text: string }[] = [
   { icon: 'sparkles-outline', title: 'Baobi utilise une intelligence artificielle', text: 'Tes questions sont envoyées à Groq (États-Unis) pour obtenir une réponse. Les numéros et emails sont masqués avant l’envoi, et la discussion n’est pas enregistrée chez nous.' },
   { icon: 'time-outline', title: 'Rien n’est gardé pour toujours', text: 'Conversations supprimées 12 mois après le dernier message, rendez-vous 24 mois après leur date, profil après 24 mois sans utilisation.' },
   { icon: 'leaf-outline', title: 'Ton suivi de traitement ne quitte pas ton téléphone', text: 'Le rappel et la plante sont enregistrés uniquement sur ton téléphone.' },
-  { icon: 'heart-outline', title: 'Ton statut VIH reste sur ton téléphone', text: 'Si tu indiques vivre avec le VIH, ce choix sert seulement à adapter l’application. Il n’est jamais envoyé : ni nous, ni les infirmières ne le voient. « Tout effacer » le supprime.' },
+  { icon: 'heart-outline', title: 'Ton statut VIH reste sur ton téléphone', text: 'Si tu indiques vivre avec le VIH, ce choix sert seulement à adapter l’application. Il n’est jamais envoyé : ni nous, ni les infirmières ne le voient. « Supprimer mon compte » le supprime.' },
 ];
 
 export default function Confidentialite() {
   const { eraseAll } = useStore();
+  // Depuis « Moi › Supprimer mon compte » : on descend directement au bouton.
+  const { supprimer } = useLocalSearchParams<{ supprimer?: string }>();
+  const scroll = useRef<ScrollViewInstance>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,19 +42,19 @@ export default function Confidentialite() {
   const confirm = () => {
     const msg = 'Ton profil, tes points, tes codes de rendez-vous, tes conversations avec les infirmières et ton suivi de traitement seront effacés définitivement. Tes rendez-vous à venir seront annulés.';
     if (Platform.OS === 'web') {
-      if (window.confirm(`Tout effacer ?\n\n${msg}`)) erase();
+      if (window.confirm(`Supprimer mon compte ?\n\n${msg}`)) erase();
       return;
     }
-    Alert.alert('Tout effacer ?', msg, [
+    Alert.alert('Supprimer mon compte ?', msg, [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Tout effacer', style: 'destructive', onPress: erase },
+      { text: 'Supprimer', style: 'destructive', onPress: erase },
     ]);
   };
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
       <Header title="Tes données" subtitle="L’essentiel, en clair" />
-      <ScrollView contentContainerStyle={styles.content}>
+      <ScrollView ref={scroll} contentContainerStyle={styles.content} onContentSizeChange={() => { if (supprimer) scroll.current?.scrollToEnd({ animated: true }); }}>
         {POINTS.map((p) => (
           <View key={p.title} style={styles.card}>
             <Ionicons name={p.icon} size={24} color={colors.green} />
@@ -93,10 +96,10 @@ export default function Confidentialite() {
         ) : null}
 
         <View style={styles.danger}>
-          <Text style={styles.title}>Effacer toutes mes données</Text>
+          <Text style={styles.title}>Supprimer mon compte et toutes mes données</Text>
           <Text style={styles.text}>Tout est supprimé tout de suite, sur nos serveurs et sur ton téléphone. C’est définitif.</Text>
           {error && <Text style={styles.error} accessibilityLiveRegion="polite">{error}</Text>}
-          <Button label={busy ? 'Effacement…' : 'Tout effacer'} icon="trash" variant="red" onPress={confirm} disabled={busy} />
+          <Button label={busy ? 'Suppression…' : 'Supprimer mon compte'} icon="trash" variant="red" onPress={confirm} disabled={busy} />
         </View>
       </ScrollView>
     </SafeAreaView>

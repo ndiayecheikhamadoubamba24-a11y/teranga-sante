@@ -8,7 +8,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Baobi } from '../components/Baobi';
 import { Header, PrivacyNote, tap } from '../components/ui';
-import { CHATBOT, matchNode } from '../data/content';
+import { baobiReply } from '../lib/baobi';
 import { useStore } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, radius, shadow, spacing } from '../theme';
@@ -84,11 +84,11 @@ export default function Chatbot() {
       if (error || !data?.reply) throw error ?? new Error('vide');
       setLines((l) => [...l, { from: 'bot', text: data.reply, ai: true, action: data.action as AiAction }]);
     } catch {
-      // Sans IA (hors ligne, non configurée) : réponse validée par mots-clés.
-      const node = CHATBOT[matchNode(q)] ?? CHATBOT.fallback;
-      track(node.id);
-      const action: AiAction = node.id === 'depister' || node.id === 'autotest' || node.id === 'prep' ? 'centres' : 'infirmieres';
-      setLines((l) => [...l, { from: 'bot', text: node.message, action }]);
+      // Sans IA (hors ligne, non configurée) : réponse écrite à l'avance, choisie sur le téléphone.
+      const lastAction = [...lines].reverse().find((l) => l.from === 'bot')?.action ?? 'none';
+      const local = baobiReply(q, lastAction);
+      track(local.id);
+      setLines((l) => [...l, { from: 'bot', text: local.reply, action: local.action }]);
     } finally {
       setThinking(false);
       toEnd();

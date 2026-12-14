@@ -1,3 +1,4 @@
+import { Image } from 'react-native';
 import Svg, { Circle, Ellipse, G, Path, Rect } from 'react-native-svg';
 import { colors } from '../theme';
 
@@ -7,8 +8,23 @@ export type Accessory = (typeof ACCESSORIES)[number];
 
 const SKIN = ['#8D5A3B', '#7A4A2E', '#6E4226', '#94603F'];
 
-// Avatars personnalisables : 4 visages + accessoires optionnels. Aucun lien avec l'identité réelle.
+// Avatars illustrés proposés à l'inscription (numéros 10 à 14). Aucun lien avec l'identité réelle.
+export const PHOTO_FACES = [10, 11, 12, 13, 14];
+const PHOTOS = [
+  require('../../assets/avatars/a1.jpg'),
+  require('../../assets/avatars/a2.jpg'),
+  require('../../assets/avatars/a3.jpg'),
+  require('../../assets/avatars/a4.jpg'),
+  require('../../assets/avatars/a5.jpg'),
+];
+export const DEFAULT_FACE = PHOTO_FACES[0];
+
+// Avatars : illustrations (10-14) ou anciens visages dessinés (0-3, gardés pour les profils déjà créés).
 export function Avatar({ face, accessory, size = 80, bg = true }: { face: number; accessory?: string | null; size?: number; bg?: boolean }) {
+  if (face >= 10) {
+    const src = PHOTOS[(face - 10) % PHOTOS.length];
+    return <Image source={src} style={{ width: size, height: size, borderRadius: size / 2 }} accessibilityIgnoresInvertColors />;
+  }
   const skin = SKIN[face % 4];
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">

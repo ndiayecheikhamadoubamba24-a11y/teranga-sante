@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { ACCESSORIES, AccessoryIcon, Avatar } from '../components/Avatar';
+import { Avatar, DEFAULT_FACE, PHOTO_FACES } from '../components/Avatar';
 import { Button, Header, tap } from '../components/ui';
 import { openLegal, SITE_URL, TERMS_VERSION } from '../lib/legal';
 import { useStore } from '../lib/store';
@@ -13,8 +13,8 @@ import { colors, fonts, radius, shadow, spacing } from '../theme';
 export default function Profil() {
   const { t, createPlayer, player } = useStore();
   const [pseudo, setPseudo] = useState(player?.pseudo ?? '');
-  const [face, setFace] = useState(player?.avatar.face ?? 0);
-  const [accessory, setAccessory] = useState<string | null>(player?.avatar.accessory ?? null);
+  const [face, setFace] = useState(player?.avatar.face ?? DEFAULT_FACE);
+  const accessory = face >= 10 ? null : player?.avatar.accessory ?? null;
   // Acceptation des conditions : à la création du profil, puis à chaque nouvelle version (jamais pré-cochée).
   const needsTerms = player?.termsVersion !== TERMS_VERSION;
   const [accepted, setAccepted] = useState(false);
@@ -45,7 +45,7 @@ export default function Profil() {
           <Text style={styles.hint}>Pas ton vrai nom 😉 Juste un surnom.</Text>
 
           <View style={styles.grid}>
-            {[0, 1, 2, 3].map((f) => (
+            {PHOTO_FACES.map((f, i) => (
               <Pressable
                 key={f}
                 onPress={() => {
@@ -53,31 +53,14 @@ export default function Profil() {
                   setFace(f);
                 }}
                 style={[styles.avatarCell, face === f && styles.avatarActive]}
-                accessibilityLabel={`Avatar ${f + 1}`}
+                accessibilityLabel={`Avatar ${i + 1}`}
               >
-                <Avatar face={f} accessory={face === f ? accessory : null} size={118} />
+                <Avatar face={f} size={96} />
                 {face === f && (
                   <View style={styles.check}>
                     <Ionicons name="checkmark" size={16} color={colors.white} />
                   </View>
                 )}
-              </Pressable>
-            ))}
-          </View>
-
-          <Text style={styles.section}>{t('accessories')}</Text>
-          <View style={styles.accRow}>
-            {ACCESSORIES.map((a) => (
-              <Pressable
-                key={a}
-                onPress={() => {
-                  tap();
-                  setAccessory(accessory === a ? null : a);
-                }}
-                style={[styles.acc, accessory === a && styles.accActive]}
-                accessibilityLabel={a}
-              >
-                <AccessoryIcon kind={a} size={32} />
               </Pressable>
             ))}
           </View>
@@ -128,20 +111,13 @@ const styles = StyleSheet.create({
   },
   inputText: { flex: 1, fontFamily: fonts.medium, fontSize: 16, color: colors.night, height: '100%' },
   hint: { fontFamily: fonts.regular, fontSize: 12, color: colors.muted, marginTop: spacing(1), marginLeft: spacing(5) },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: spacing(4), marginTop: spacing(5) },
-  avatarCell: { borderRadius: 22, borderWidth: 3, borderColor: 'transparent', ...shadow },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing(4), marginTop: spacing(5) },
+  avatarCell: { borderRadius: 999, borderWidth: 4, borderColor: 'transparent', ...shadow },
   avatarActive: { borderColor: colors.green },
   check: {
     position: 'absolute', top: -8, right: -8, width: 28, height: 28, borderRadius: 14,
     backgroundColor: colors.green, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: colors.white,
   },
-  section: { fontFamily: fonts.semibold, fontSize: 14, color: colors.night, textAlign: 'center', marginTop: spacing(5), marginBottom: spacing(2) },
-  accRow: { flexDirection: 'row', justifyContent: 'space-around' },
-  acc: {
-    width: 58, height: 58, borderRadius: 29, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center',
-    borderWidth: 2, borderColor: colors.border,
-  },
-  accActive: { borderColor: colors.green, backgroundColor: colors.greenLight },
   terms: { marginTop: spacing(6), backgroundColor: colors.white, borderRadius: radius.lg, padding: spacing(4), gap: spacing(2), ...shadow },
   termsRow: { flexDirection: 'row', alignItems: 'center', gap: spacing(3), minHeight: 44 },
   termsText: { flex: 1, fontFamily: fonts.medium, fontSize: 14, color: colors.night },

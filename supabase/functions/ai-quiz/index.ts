@@ -37,7 +37,7 @@ Deno.serve(async (req) => {
   const known = (existing ?? []).map((q: { statement: { fr?: string } }) => `- ${q.statement?.fr ?? ''}`).join('\n');
 
   const prompt = `Tu crées des questions pour le jeu « Vrai ou Faux » de Teranga Santé, une application de prévention du VIH
-pour les jeunes de 18 à 35 ans au Sénégal. Objectif : démonter les rumeurs et donner des informations fiables.
+pour les jeunes au Sénégal (application ouverte à tous). Objectif : démonter les rumeurs et donner des informations fiables.
 
 Génère ${count} affirmations ${theme ? `sur le thème « ${theme} »` : 'variées (transmission, dépistage, autotest, préservatif, PrEP, traitement, I = I, IST, stigmatisation)'}.
 Règles :

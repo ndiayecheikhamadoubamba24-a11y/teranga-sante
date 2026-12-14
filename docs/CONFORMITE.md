@@ -155,9 +155,9 @@ Il n'y a pas de vidéo, donc pas de sous-titres à prévoir.
    la politique de confidentialité si le pays change.
 5. **Valider les durées de conservation** du point 5. Exécuter la migration `20261124000000_privacy.sql`, déployer
    `delete-account` et `purge-data`, créer le secret `CRON_SECRET` et la tâche quotidienne (voir le README).
-6. **Mineurs** : l'app demande de confirmer avoir 18 ans ou plus, sans contrôle réel. Décider de la conduite à tenir pour
-   un mineur qui cherche de l'aide (orientation vers un service adapté ?), éventuellement avec la CDP et les partenaires
-   médicaux.
+6. **Mineurs** : l'app est ouverte à tous, sans condition d'âge (décision de l'équipe, 14/12/2026). À valider avec la CDP
+   et les partenaires médicaux : consentement pour les données de santé d'un mineur (rendez-vous, messages), et conduite
+   à tenir pour un mineur qui cherche de l'aide.
 7. **Droits sur les images** : confirmer que l'équipe détient les droits sur le logo, la mascotte, les fonds d'écran
    (`apps/mobile/assets/backgrounds`, `apps/web/public/backgrounds`) et l'image de partage (`og-image.png`). Si une image a
    été générée par IA ou téléchargée, vérifier sa licence ou la remplacer.

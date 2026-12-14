@@ -6,9 +6,9 @@ export const TODO = (s: string) => `[À COMPLÉTER : ${s}]`;
 
 export const LEGAL = {
   /** Date de dernière mise à jour des documents (à changer à chaque modification). */
-  updatedAt: '20 novembre 2026',
+  updatedAt: '14 décembre 2026',
   /** Version des CGU : l'app et l'espace pro redemandent l'acceptation si elle change. */
-  termsVersion: '2026-11-20',
+  termsVersion: '2026-12-14',
 
   // ---- Éditeur (projet porté par une équipe de particuliers, sans structure juridique) ----
   project: 'Teranga Santé',

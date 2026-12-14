@@ -72,11 +72,11 @@ export default function Profil() {
                 style={styles.termsRow}
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: accepted }}
-                accessibilityLabel="J’ai 18 ans ou plus et j’accepte les conditions d’utilisation"
+                accessibilityLabel="J’accepte les conditions d’utilisation"
               >
                 <Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={26} color={accepted ? colors.green : colors.night} />
                 <Text style={styles.termsText}>
-                  J’ai <Text style={styles.bold}>18 ans ou plus</Text> et j’accepte les <Text style={styles.bold}>conditions d’utilisation</Text>.
+                  J’accepte les <Text style={styles.bold}>conditions d’utilisation</Text>.
                 </Text>
               </Pressable>
               <Text style={styles.termsSmall}>

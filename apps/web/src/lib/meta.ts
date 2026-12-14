@@ -5,7 +5,7 @@ import { useEffect } from 'react';
 export const SITE_URL = (import.meta.env.VITE_SITE_URL?.trim() || window.location.origin).replace(/\/$/, '');
 export const DEFAULT_TITLE = 'Teranga Santé — Ta santé, sans jugement';
 export const DEFAULT_DESCRIPTION =
-  'Informe-toi sur le VIH et les IST, trouve un centre de dépistage, réserve avec un code sans donner ton nom et discute avec une infirmière. Gratuit, pour les 18-35 ans au Sénégal.';
+  'Informe-toi sur le VIH et les IST, trouve un centre de dépistage, réserve avec un code sans donner ton nom et discute avec une infirmière. Gratuit et ouvert à tous, au Sénégal.';
 
 function setTag(selector: string, attr: 'name' | 'property' | 'rel', key: string, value: string, valueAttr = 'content') {
   let el = document.head.querySelector<HTMLElement>(selector);

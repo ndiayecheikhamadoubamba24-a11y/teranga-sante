@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 // Informations légales de l'application. Le texte complet est publié sur le site web
 // (apps/web/src/pages/site/Legal.tsx) : garder TERMS_VERSION identique à LEGAL.termsVersion
 // (apps/web/src/lib/legal.ts). Changer la version redemande l'acceptation des conditions.
-export const TERMS_VERSION = '2026-11-20';
+export const TERMS_VERSION = '2026-12-14';
 
 /** Adresse publique du site (EXPO_PUBLIC_SITE_URL), ex. https://teranga-sante.sn. Vide tant qu'il n'est pas en ligne. */
 export const SITE_URL = (process.env.EXPO_PUBLIC_SITE_URL ?? '').trim().replace(/\/$/, '');

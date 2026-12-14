@@ -53,7 +53,7 @@ export function SiteLayout({ children, title, description, type, noindex }: { ch
           <div>
             <LogoInline height={48} light />
             <p className="small" style={{ opacity: 0.85, maxWidth: 300 }}>
-              Une porte d’entrée ludique et confidentielle vers l’information, le dépistage et les soins pour les jeunes de 18 à 35 ans au Sénégal.
+              Une porte d’entrée ludique et confidentielle vers l’information, le dépistage et les soins ouverte à tous au Sénégal, et pensée d’abord pour les jeunes.
             </p>
           </div>
           <div>

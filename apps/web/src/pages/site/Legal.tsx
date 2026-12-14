@@ -272,7 +272,7 @@ export function Confidentialite() {
       </p>
 
       <h2>Âge</h2>
-      <p>Teranga Santé s’adresse aux personnes de 18 à 35 ans. Si tu as moins de 18 ans, parle à un professionnel de santé ou à un adulte de confiance.</p>
+      <p>Teranga Santé est ouverte à tous, sans condition d’âge. Elle est pensée d’abord pour les jeunes. Si tu es mineur·e, tu peux aussi en parler à un professionnel de santé ou à un adulte de confiance.</p>
 
       <h2>Modifications</h2>
       <p>Si cette politique change de façon importante, l’application te le signalera. La date de mise à jour figure en haut de la page.</p>
@@ -303,7 +303,7 @@ export function Cgu() {
       <h2>3. Accès</h2>
       <h3>Jeunes</h3>
       <p>
-        L’application est destinée aux personnes de <strong>18 à 35 ans</strong>. Elle fonctionne sans compte nominatif : un pseudo
+        L’application est <strong>ouverte à tous</strong>, sans condition d’âge. Elle fonctionne sans compte nominatif : un pseudo
         suffit. Ton profil est lié à ton téléphone ; si tu changes de téléphone ou désinstalles l’application, il est perdu.
       </p>
       <h3>Professionnels</h3>

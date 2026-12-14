@@ -14,7 +14,7 @@ const ACTIONS = ['none', 'centres', 'infirmieres', 'reserver', 'jeu', 'urgence']
 const TOPICS = ['depister', 'proteger', 'prep', 'autotest', 'positif', 'traitement', 'ist', 'autre'] as const;
 const ROUTES: Record<string, string | null> = { none: null, centres: '/carte', infirmieres: '/infirmieres', reserver: '/carte', jeu: '/jeu', urgence: 'urgence' };
 
-const SYSTEM = `Tu es Baobi, l'assistant de Teranga Santé, une application pour les jeunes de 18 à 35 ans au Sénégal
+const SYSTEM = `Tu es Baobi, l'assistant de Teranga Santé, une application ouverte à tous au Sénégal, pensée d'abord pour les jeunes
 (information VIH/IST, dépistage, prévention, traitement). Tu mènes une vraie conversation, anonyme et sans jugement :
 la personne s'exprime librement (parfois maladroitement, avec des fautes ou en mélangeant français et wolof).
 Écoute, reformule si besoin, rassure, et pose au plus UNE question simple pour mieux comprendre quand c'est utile

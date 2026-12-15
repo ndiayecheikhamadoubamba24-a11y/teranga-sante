@@ -6,7 +6,21 @@ de bonne voix en wolof ni en pulaar : il faut donc **de vrais enregistrements**,
 Quand la langue de l'app est le wolof ou le pulaar et que l'enregistrement existe, l'app le joue ;
 sinon elle lit le texte français.
 
-## Comment faire
+## Le plus simple : depuis l'espace pro (CNLS, infirmières)
+
+1. Se connecter à l'espace pro avec un compte **administration nationale** (CNLS), **infirmière** ou super admin.
+2. Aller dans **Contenus › Voix de l'app**, choisir **Wolof** ou **Pulaar**.
+3. Pour chaque écran : lire le texte traduit et cliquer sur **Enregistrer**, puis **Arrêter**. On peut réécouter,
+   **Réenregistrer**, **Supprimer**, ou **Importer** un fichier déjà prêt.
+4. C'est tout : l'enregistrement est publié tout de suite (bucket public « audio », dossier `ecrans/<langue>/`),
+   et le bouton « Écouter » de l'application le joue aux jeunes qui ont choisi cette langue, **sans nouvelle version de l'app**
+   (il faut seulement une connexion Internet au moment de l'écoute).
+
+Les fiches d'information (**Contenus › Infos santé**) ont aussi un bouton **Enregistrer** pour leur version audio.
+
+La voix de la personne qui enregistre est publiée : recueillir son accord écrit avant (voix d'un soignant, d'un pair éducateur…).
+
+## Autre méthode : intégrer les fichiers dans l'application
 
 1. Faire traduire et relire chaque texte ci-dessous par une personne qui parle la langue
    (et faire valider le contenu médical par l'expert du projet).

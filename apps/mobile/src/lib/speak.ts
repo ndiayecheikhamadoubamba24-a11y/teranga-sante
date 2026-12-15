@@ -1,8 +1,10 @@
 // Lecture à voix haute, pour les personnes qui lisent peu ou pas : voix du téléphone (français, hors ligne),
-// ou enregistrement humain en wolof / pulaar s'il existe (lib/voices.ts). Rien n'est envoyé sur Internet.
+// ou enregistrement humain en wolof / pulaar s'il existe : intégré à l'app (lib/voices.ts), ou enregistré depuis
+// l'espace pro (lib/remoteVoices.ts). Rien de ce que fait la personne n'est envoyé sur Internet.
 import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import * as Speech from 'expo-speech';
 import type { Lang } from './i18n';
+import { remoteClip } from './remoteVoices';
 import { CLIPS } from './voices';
 
 type Listener = (key: string | null) => void;
@@ -28,10 +30,12 @@ export async function stopSpeaking() {
 /** Lit `text` (clé `key` : sert à afficher quel bouton parle, et à trouver un enregistrement wolof/pulaar). */
 export async function speak(key: string, text: string, lang: Lang = 'fr') {
   await stopSpeaking();
-  const rec = lang !== 'fr' ? CLIPS[key]?.[lang] : undefined;
   emit(key);
+  const local = lang !== 'fr' ? CLIPS[key]?.[lang] : undefined;
+  const rec = local ?? (await remoteClip(key, lang).catch(() => null));
+  if (current !== key) return; // arrêté pendant la recherche
   if (rec) {
-    clip = createAudioPlayer(rec);
+    clip = createAudioPlayer(typeof rec === 'string' ? { uri: rec } : rec);
     clip.addListener('playbackStatusUpdate', (s) => { if (s.didJustFinish && current === key) stopSpeaking(); });
     clip.play();
     return;

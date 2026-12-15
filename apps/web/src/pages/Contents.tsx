@@ -1,12 +1,14 @@
-import { Check, Headphones, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { Check, Headphones, Plus, Sparkles, Trash2, Upload, X } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
+import { AudioRecorder, type Recording } from '../components/AudioRecorder';
 import { Baobi } from '../components/Baobi';
 import { Empty, Modal, useToast } from '../components/ui';
 import { usePro } from '../lib/auth';
 import { LANG_LABEL } from '../lib/format';
+import { SCREEN_DIR, SCREEN_VOICES, VOICE_LANGS } from '../lib/screenVoices';
 import { logAction, supabase, type I18n, type Lang } from '../lib/supabase';
 
-type Tab = 'articles' | 'quiz' | 'chatbot' | 'stories';
+type Tab = 'articles' | 'quiz' | 'chatbot' | 'stories' | 'voix';
 type Category = 'conseil' | 'actualite' | 'temoignage';
 type Article = { id: string; title: I18n; body: I18n; illustration: string | null; published: boolean; category: Category; audio_path?: string | null; audio_lang?: Lang | null };
 const CATEGORY_LABEL: Record<Category, string> = { conseil: 'Conseil', actualite: 'Publication', temoignage: 'Témoignage' };
@@ -91,12 +93,14 @@ export default function Contents() {
               <button className={tab === 'quiz' ? 'active' : ''} onClick={() => setTab('quiz')}>Jeux</button>
               <button className={tab === 'chatbot' ? 'active' : ''} onClick={() => setTab('chatbot')}>Chatbot</button>
               <button className={tab === 'stories' ? 'active' : ''} onClick={() => setTab('stories')}>Témoignages reçus</button>
+              <button className={tab === 'voix' ? 'active' : ''} onClick={() => setTab('voix')}>Voix de l’app</button>
             </div>
             {tab === 'quiz' && <button className="btn blue" onClick={() => setGenerating(true)}><Sparkles size={18} /> Générer avec l’IA</button>}
-            {tab !== 'stories' && <button className="btn" onClick={() => setEditing(blank())}><Plus size={18} /> Créer</button>}
+            {tab !== 'stories' && tab !== 'voix' && <button className="btn" onClick={() => setEditing(blank())}><Plus size={18} /> Créer</button>}
           </div>
           {tab === 'stories' && <StoriesPanel onDraft={(v) => { setTab('articles'); load(); setEditing({ kind: 'articles', v }); }} />}
-          {tab !== 'stories' && items.length === 0 && <Empty title="Rien ici pour l’instant" hint="Crée un premier contenu : il restera en brouillon jusqu’à sa publication." />}
+          {tab === 'voix' && <ScreenVoicesPanel />}
+          {tab !== 'stories' && tab !== 'voix' && items.length === 0 && <Empty title="Rien ici pour l’instant" hint="Crée un premier contenu : il restera en brouillon jusqu’à sa publication." />}
           {items.map((it) => {
             const title = it.kind === 'articles' ? tr(it.v.title) : it.kind === 'quiz' ? tr(it.v.statement) : `${it.v.id} — ${tr(it.v.message)}`;
             const sub = it.kind === 'quiz' ? `Réponse : ${it.v.answer ? 'Vrai' : 'Faux'}${it.v.topic ? ` · ${it.v.topic}` : ''}` : it.kind === 'chatbot' ? `${it.v.options.length} bouton(s)` : `${CATEGORY_LABEL[it.v.category] ?? 'Conseil'}${it.v.audio_path ? ' · audio' : ''} · ${tr(it.v.body).slice(0, 70)}`;
@@ -369,11 +373,11 @@ function AudioField({ path, lang, onChange }: { path: string | null; lang: Lang;
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const url = path ? supabase.storage.from('audio').getPublicUrl(path).data.publicUrl : null;
-  const upload = async (file: File | undefined) => {
+  const upload = async (file: Blob | undefined, ext = 'm4a') => {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) return toast('Fichier trop lourd : 10 Mo au maximum.');
     setBusy(true);
-    const ext = (file.name.split('.').pop() || 'm4a').toLowerCase();
+    if (file instanceof File) ext = (file.name.split('.').pop() || ext).toLowerCase();
     const name = `${crypto.randomUUID()}.${ext}`;
     const { error } = await supabase.storage.from('audio').upload(name, file, { contentType: file.type || 'audio/mpeg' });
     setBusy(false);
@@ -387,11 +391,12 @@ function AudioField({ path, lang, onChange }: { path: string | null; lang: Lang;
         <select className="select" style={{ width: 'auto' }} value={lang} onChange={(e) => onChange(path, e.target.value as Lang)} aria-label="Langue de l’enregistrement">
           {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
         </select>
+        <AudioRecorder disabled={busy} onDone={(r: Recording) => upload(r.blob, r.ext)} onError={toast} />
         <input type="file" accept="audio/*" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} aria-label="Fichier audio" />
         {path && <button type="button" className="btn light sm" onClick={() => onChange(null, null)}><X size={14} /> Retirer</button>}
       </div>
       {url && <audio controls src={url} style={{ width: '100%', marginTop: 8 }} />}
-      <span className="small muted">Lecture à voix haute du texte, enregistrée par un soignant (MP3 ou M4A, 10 Mo max). Publique, comme la fiche.</span>
+      <span className="small muted">Lecture à voix haute du texte : enregistrez directement au micro, ou importez un fichier (MP3 ou M4A, 10 Mo max). Publique, comme la fiche.</span>
     </div>
   );
 }
@@ -435,6 +440,88 @@ function StoriesPanel({ onDraft }: { onDraft: (a: Article) => void }) {
           )}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** Voix des écrans de l'application (bouton « Écouter ») en wolof et en pulaar : enregistrées ici, jouées par l'app sans nouvelle version. */
+function ScreenVoicesPanel() {
+  const toast = useToast();
+  const [files, setFiles] = useState<Record<string, string> | null>(null); // "wo/risque" -> nom du fichier
+  const [busy, setBusy] = useState<string | null>(null);
+  const [lang, setLang] = useState<(typeof VOICE_LANGS)[number]>('wo');
+
+  const load = useCallback(async () => {
+    const out: Record<string, string> = {};
+    for (const l of VOICE_LANGS) {
+      const { data, error } = await supabase.storage.from('audio').list(`${SCREEN_DIR}/${l}`, { limit: 200 });
+      if (error) { toast(/bucket/i.test(error.message) ? 'Stockage audio absent : exécutez la migration 20261126000000_enrichment.sql.' : error.message); break; }
+      for (const f of data ?? []) out[`${l}/${f.name.replace(/\.[^.]+$/, '')}`] = `${f.name}?v=${encodeURIComponent(f.updated_at ?? '')}`;
+    }
+    setFiles(out);
+  }, [toast]);
+  useEffect(() => { load(); }, [load]);
+
+  const remove = async (key: string) => {
+    const name = files?.[`${lang}/${key}`]?.split('?')[0];
+    if (name) await supabase.storage.from('audio').remove([`${SCREEN_DIR}/${lang}/${name}`]);
+  };
+  const save = async (key: string, blob: Blob, ext: string) => {
+    if (blob.size > 10 * 1024 * 1024) return toast('Fichier trop lourd : 10 Mo au maximum.');
+    setBusy(key);
+    await remove(key); // un seul fichier par écran et par langue
+    const { error } = await supabase.storage.from('audio').upload(`${SCREEN_DIR}/${lang}/${key}.${ext}`, blob, { contentType: blob.type || 'audio/mpeg', upsert: true });
+    setBusy(null);
+    if (error) return toast(error.message);
+    logAction('content.voice.save', 'audio', `${lang}/${key}`);
+    toast('Enregistrement publié : il est déjà disponible dans l’application.');
+    load();
+  };
+  const del = async (key: string) => {
+    if (!window.confirm('Supprimer cet enregistrement ? L’application lira de nouveau le texte en français.')) return;
+    setBusy(key);
+    await remove(key);
+    setBusy(null);
+    logAction('content.voice.delete', 'audio', `${lang}/${key}`);
+    load();
+  };
+
+  if (files === null) return null;
+  const done = SCREEN_VOICES.filter((v) => files[`${lang}/${v.key}`]).length;
+  return (
+    <div style={{ display: 'grid', gap: 12 }}>
+      <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}>
+        <div className="tabs">
+          {VOICE_LANGS.map((l) => <button key={l} className={lang === l ? 'active' : ''} onClick={() => setLang(l)}>{LANG_LABEL[l]}</button>)}
+        </div>
+        <span className="small muted">{done} / {SCREEN_VOICES.length} écrans enregistrés en {LANG_LABEL[lang].toLowerCase()}</span>
+      </div>
+      <p className="small muted" style={{ margin: 0 }}>
+        Lisez le texte dans la langue choisie, au calme, à 20 cm du micro. Dès l’enregistrement publié, le bouton « Écouter » de l’application
+        le joue aux jeunes qui ont choisi cette langue (sans nouvelle version de l’app). Faites valider la traduction par un soignant.
+      </p>
+      {SCREEN_VOICES.map((v) => {
+        const f = files[`${lang}/${v.key}`];
+        const url = f ? `${supabase.storage.from('audio').getPublicUrl(`${SCREEN_DIR}/${lang}/${f.split('?')[0]}`).data.publicUrl}?${f.split('?')[1]}` : null;
+        return (
+          <div key={v.key} className="card" style={{ padding: 16, display: 'grid', gap: 8, boxShadow: 'none', border: '1px solid var(--border)' }}>
+            <div className="row" style={{ gap: 8 }}>
+              <strong className="spacer">{v.screen}</strong>
+              {f ? <span className="pill good">Enregistré</span> : <span className="pill muted">À enregistrer</span>}
+            </div>
+            <p className="small" style={{ margin: 0 }}>{v.text}</p>
+            <div className="row" style={{ gap: 8, flexWrap: 'wrap' }}>
+              <AudioRecorder disabled={busy === v.key} label={f ? 'Réenregistrer' : 'Enregistrer'} onDone={(r) => save(v.key, r.blob, r.ext)} onError={toast} />
+              <label className="btn light sm" style={{ cursor: 'pointer' }}>
+                <Upload size={14} /> Importer
+                <input type="file" accept="audio/*" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) save(v.key, file, (file.name.split('.').pop() || 'm4a').toLowerCase()); e.target.value = ''; }} />
+              </label>
+              {f && <button type="button" className="btn light sm" disabled={busy === v.key} onClick={() => del(v.key)}><Trash2 size={14} /> Supprimer</button>}
+            </div>
+            {url && <audio controls src={url} style={{ width: '100%' }} />}
+          </div>
+        );
+      })}
     </div>
   );
 }

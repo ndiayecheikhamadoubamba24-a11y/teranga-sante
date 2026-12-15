@@ -362,7 +362,7 @@ function Chat({ me, conv, setConv, msgs, setMsgs, nurses, hasBooking, saveBookin
         ) : (
           <>
             {!text && !rec.isRecording && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.quick} keyboardShouldPersistTaps="handled">
                 {QUICK.map((q) => (
                   <Pressable key={q} onPress={() => send(q)} style={styles.quickChip}>
                     <Text style={styles.quickText}>{q}</Text>
@@ -440,7 +440,7 @@ const styles = StyleSheet.create({
   offerDone: { fontFamily: fonts.bold, fontSize: 13, color: colors.green, marginTop: spacing(2) },
   suggest: { flexDirection: 'row', alignItems: 'center', gap: spacing(2), backgroundColor: colors.sunLight, borderRadius: radius.md, padding: spacing(3), marginTop: spacing(2) },
   suggestText: { flex: 1, fontFamily: fonts.semibold, fontSize: 13, color: colors.night },
-  quick: { paddingHorizontal: spacing(4), gap: spacing(2), paddingBottom: spacing(2) },
+  quick: { paddingHorizontal: spacing(4), gap: spacing(2), paddingBottom: spacing(2), alignItems: 'center' },
   quickChip: { borderWidth: 2, borderColor: colors.border, backgroundColor: colors.white, borderRadius: radius.pill, paddingHorizontal: spacing(3), paddingVertical: spacing(1.5) },
   quickText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.night },
   inputBar: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing(2), paddingHorizontal: spacing(4), paddingBottom: spacing(3), paddingTop: spacing(1) },

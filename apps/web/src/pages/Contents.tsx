@@ -8,6 +8,10 @@ import { LANG_LABEL } from '../lib/format';
 import { SCREEN_DIR, SCREEN_VOICES, VOICE_LANGS } from '../lib/screenVoices';
 import { logAction, supabase, type I18n, type Lang } from '../lib/supabase';
 
+// Type audio d'après l'extension, quand le navigateur ne le donne pas (vocaux WhatsApp .opus, .amr…).
+const AUDIO_MIME: Record<string, string> = { mp3: 'audio/mpeg', m4a: 'audio/mp4', aac: 'audio/aac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg', webm: 'audio/webm', amr: 'audio/amr', '3gp': 'audio/3gpp' };
+const audioType = (blob: Blob, ext: string) => blob.type || AUDIO_MIME[ext] || 'audio/mpeg';
+
 type Tab = 'articles' | 'quiz' | 'chatbot' | 'stories' | 'voix';
 type Category = 'conseil' | 'actualite' | 'temoignage';
 type Article = { id: string; title: I18n; body: I18n; illustration: string | null; published: boolean; category: Category; audio_path?: string | null; audio_lang?: Lang | null };
@@ -379,7 +383,7 @@ function AudioField({ path, lang, onChange }: { path: string | null; lang: Lang;
     setBusy(true);
     if (file instanceof File) ext = (file.name.split('.').pop() || ext).toLowerCase();
     const name = `${crypto.randomUUID()}.${ext}`;
-    const { error } = await supabase.storage.from('audio').upload(name, file, { contentType: file.type || 'audio/mpeg' });
+    const { error } = await supabase.storage.from('audio').upload(name, file, { contentType: audioType(file, ext) });
     setBusy(false);
     if (error) return toast(/bucket/i.test(error.message) ? 'Stockage audio absent : exécutez la migration 20261126000000_enrichment.sql.' : error.message);
     onChange(name, lang);
@@ -392,11 +396,14 @@ function AudioField({ path, lang, onChange }: { path: string | null; lang: Lang;
           {LANGS.map((l) => <option key={l} value={l}>{LANG_LABEL[l]}</option>)}
         </select>
         <AudioRecorder disabled={busy} onDone={(r: Recording) => upload(r.blob, r.ext)} onError={toast} />
-        <input type="file" accept="audio/*" disabled={busy} onChange={(e) => upload(e.target.files?.[0])} aria-label="Fichier audio" />
+        <label className="btn light sm" style={{ cursor: busy ? 'default' : 'pointer' }}>
+          <Upload size={14} /> {busy ? 'Envoi…' : 'Importer un vocal'}
+          <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.amr,.3gp" hidden disabled={busy} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ''; }} aria-label="Importer un fichier audio" />
+        </label>
         {path && <button type="button" className="btn light sm" onClick={() => onChange(null, null)}><X size={14} /> Retirer</button>}
       </div>
       {url && <audio controls src={url} style={{ width: '100%', marginTop: 8 }} />}
-      <span className="small muted">Lecture à voix haute du texte : enregistrez directement au micro, ou importez un fichier (MP3 ou M4A, 10 Mo max). Publique, comme la fiche.</span>
+      <span className="small muted">Lecture à voix haute du texte : enregistrez directement au micro, ou importez un vocal déjà enregistré (MP3, M4A, WhatsApp, etc. ; 10 Mo max). Publique, comme la fiche.</span>
     </div>
   );
 }
@@ -466,16 +473,33 @@ function ScreenVoicesPanel() {
     const name = files?.[`${lang}/${key}`]?.split('?')[0];
     if (name) await supabase.storage.from('audio').remove([`${SCREEN_DIR}/${lang}/${name}`]);
   };
-  const save = async (key: string, blob: Blob, ext: string) => {
+  const save = async (key: string, blob: Blob, ext: string, quiet = false) => {
     if (blob.size > 10 * 1024 * 1024) return toast('Fichier trop lourd : 10 Mo au maximum.');
     setBusy(key);
     await remove(key); // un seul fichier par écran et par langue
-    const { error } = await supabase.storage.from('audio').upload(`${SCREEN_DIR}/${lang}/${key}.${ext}`, blob, { contentType: blob.type || 'audio/mpeg', upsert: true });
+    const { error } = await supabase.storage.from('audio').upload(`${SCREEN_DIR}/${lang}/${key}.${ext}`, blob, { contentType: audioType(blob, ext), upsert: true });
     setBusy(null);
     if (error) return toast(error.message);
     logAction('content.voice.save', 'audio', `${lang}/${key}`);
+    if (quiet) return;
     toast('Enregistrement publié : il est déjà disponible dans l’application.');
     load();
+  };
+  // Import de plusieurs vocaux d'un coup : chaque fichier est rangé sur l'écran dont la clé est dans son nom (ex. « risque.mp3 »).
+  const bulk = async (list: FileList | null) => {
+    if (!list?.length) return;
+    const keys = [...SCREEN_VOICES.map((v) => v.key)].sort((a, b) => b.length - a.length);
+    const norm = (x: string) => x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\s_]+/g, '-');
+    let ok = 0; const unknown: string[] = [];
+    for (const file of Array.from(list)) {
+      const base = norm(file.name.replace(/\.[^.]+$/, ''));
+      const key = keys.find((k) => base === k || base.endsWith(`-${k}`) || base.startsWith(`${k}-`)) ?? keys.find((k) => base.includes(k));
+      if (!key) { unknown.push(file.name); continue; }
+      await save(key, file, (file.name.split('.').pop() || 'm4a').toLowerCase(), true);
+      ok++;
+    }
+    load();
+    toast(`${ok} vocal(aux) importé(s)${unknown.length ? ` · non reconnus : ${unknown.join(', ')} (le nom du fichier doit contenir la clé de l’écran)` : ''}`);
   };
   const del = async (key: string) => {
     if (!window.confirm('Supprimer cet enregistrement ? L’application lira de nouveau le texte en français.')) return;
@@ -494,11 +518,17 @@ function ScreenVoicesPanel() {
         <div className="tabs">
           {VOICE_LANGS.map((l) => <button key={l} className={lang === l ? 'active' : ''} onClick={() => setLang(l)}>{LANG_LABEL[l]}</button>)}
         </div>
-        <span className="small muted">{done} / {SCREEN_VOICES.length} écrans enregistrés en {LANG_LABEL[lang].toLowerCase()}</span>
+        <span className="small muted spacer">{done} / {SCREEN_VOICES.length} écrans enregistrés en {LANG_LABEL[lang].toLowerCase()}</span>
+        <label className="btn sm" style={{ cursor: 'pointer' }}>
+          <Upload size={14} /> Importer plusieurs vocaux
+          <input type="file" multiple accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.amr,.3gp" hidden onChange={(e) => { bulk(e.target.files); e.target.value = ''; }} />
+        </label>
       </div>
       <p className="small muted" style={{ margin: 0 }}>
         Lisez le texte dans la langue choisie, au calme, à 20 cm du micro. Dès l’enregistrement publié, le bouton « Écouter » de l’application
         le joue aux jeunes qui ont choisi cette langue (sans nouvelle version de l’app). Faites valider la traduction par un soignant.
+        Vocaux déjà enregistrés (téléphone, WhatsApp…) : bouton « Importer » sur chaque écran, ou « Importer plusieurs vocaux »
+        en nommant chaque fichier avec la clé de l’écran (ex. <code>risque.mp3</code>, <code>autotest-0.m4a</code>).
       </p>
       {SCREEN_VOICES.map((v) => {
         const f = files[`${lang}/${v.key}`];
@@ -506,7 +536,7 @@ function ScreenVoicesPanel() {
         return (
           <div key={v.key} className="card" style={{ padding: 16, display: 'grid', gap: 8, boxShadow: 'none', border: '1px solid var(--border)' }}>
             <div className="row" style={{ gap: 8 }}>
-              <strong className="spacer">{v.screen}</strong>
+              <strong className="spacer">{v.screen} <span className="small muted" style={{ fontWeight: 400 }}>· clé <code>{v.key}</code></span></strong>
               {f ? <span className="pill good">Enregistré</span> : <span className="pill muted">À enregistrer</span>}
             </div>
             <p className="small" style={{ margin: 0 }}>{v.text}</p>
@@ -514,7 +544,7 @@ function ScreenVoicesPanel() {
               <AudioRecorder disabled={busy === v.key} label={f ? 'Réenregistrer' : 'Enregistrer'} onDone={(r) => save(v.key, r.blob, r.ext)} onError={toast} />
               <label className="btn light sm" style={{ cursor: 'pointer' }}>
                 <Upload size={14} /> Importer
-                <input type="file" accept="audio/*" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) save(v.key, file, (file.name.split('.').pop() || 'm4a').toLowerCase()); e.target.value = ''; }} />
+                <input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.webm,.amr,.3gp" hidden onChange={(e) => { const file = e.target.files?.[0]; if (file) save(v.key, file, (file.name.split('.').pop() || 'm4a').toLowerCase()); e.target.value = ''; }} />
               </label>
               {f && <button type="button" className="btn light sm" disabled={busy === v.key} onClick={() => del(v.key)}><Trash2 size={14} /> Supprimer</button>}
             </div>

@@ -11,7 +11,9 @@ sinon elle lit le texte français.
 1. Se connecter à l'espace pro avec un compte **administration nationale** (CNLS), **infirmière** ou super admin.
 2. Aller dans **Contenus › Voix de l'app**, choisir **Wolof** ou **Pulaar**.
 3. Pour chaque écran : lire le texte traduit et cliquer sur **Enregistrer**, puis **Arrêter**. On peut réécouter,
-   **Réenregistrer**, **Supprimer**, ou **Importer** un fichier déjà prêt.
+   **Réenregistrer**, **Supprimer**, ou **Importer** un vocal déjà enregistré (téléphone, WhatsApp : mp3, m4a, opus, amr…).
+   **Importer plusieurs vocaux** envoie tous les fichiers d'un coup : nommer chaque fichier avec la clé de l'écran
+   (`risque.mp3`, `autotest-0.m4a`, `apres-positif.opus`…).
 4. C'est tout : l'enregistrement est publié tout de suite (bucket public « audio », dossier `ecrans/<langue>/`),
    et le bouton « Écouter » de l'application le joue aux jeunes qui ont choisi cette langue, **sans nouvelle version de l'app**
    (il faut seulement une connexion Internet au moment de l'écoute).

@@ -108,10 +108,10 @@ const TREATMENTS: Row[] = [
   },
   {
     name: 'Assistant Baobi (intelligence artificielle)',
-    data: 'Le texte de ta question et des échanges précédents de la même discussion, ou l’enregistrement de ta question vocale pour la transcrire. Les numéros de téléphone et les emails sont masqués automatiquement avant l’envoi. Un compteur du nombre de questions par jour est associé à ton identifiant technique.',
+    data: 'Le texte de ta question et des échanges précédents de la même discussion. Si tu poses ta question à voix haute, ta voix est transformée en texte par ton téléphone (sur certains Android, par le service de reconnaissance vocale de Google, selon les réglages du téléphone) : aucun enregistrement n’est envoyé ni gardé par Teranga Santé, seul le texte est utilisé. Les numéros de téléphone et les emails sont masqués automatiquement avant l’envoi. Un compteur du nombre de questions par jour est associé à ton identifiant technique.',
     purpose: 'Répondre à tes questions et t’orienter ; le compteur limite les abus et les coûts.',
     basis: 'Ton consentement exprès, donné en utilisant l’assistant.',
-    who: 'Groq, Inc. (États-Unis), qui fournit le modèle d’IA et la transcription. La discussion n’est pas enregistrée dans notre base : seuls le sujet général et l’orientation proposée sont comptés, sans lien avec toi.',
+    who: 'Groq, Inc. (États-Unis), qui fournit le modèle d’IA. Sans connexion, des réponses préparées à l’avance sont choisies directement sur le téléphone, sans rien envoyer. La discussion n’est pas enregistrée dans notre base : seuls le sujet général et l’orientation proposée sont comptés, sans lien avec toi.',
   },
   {
     name: 'Signalements',
@@ -210,7 +210,8 @@ export function Confidentialite() {
         <thead><tr><th scope="col">Prestataire</th><th scope="col">Rôle</th><th scope="col">Pays</th></tr></thead>
         <tbody>
           <tr><td>{LEGAL.dataHost.name}</td><td>Hébergement de la base de données, des comptes et des messages vocaux</td><td><V v={LEGAL.dataHost.location} /></td></tr>
-          <tr><td>Groq, Inc.</td><td>Réponses de l’assistant Baobi et transcription des questions vocales</td><td>États-Unis</td></tr>
+          <tr><td>Groq, Inc.</td><td>Réponses de l’assistant Baobi</td><td>États-Unis</td></tr>
+          <tr><td>Reconnaissance vocale du téléphone (Apple ou Google)</td><td>Transformer en texte une question posée à voix haute à Baobi, quand tu utilises le micro. Fait par le système de ton téléphone, sur l’appareil quand c’est possible.</td><td>Sur le téléphone, ou selon le fournisseur du téléphone</td></tr>
           <tr><td>Google (API Gemini)</td><td>Propositions de questions pour le jeu, à partir d’un thème choisi par une infirmière. Aucune donnée personnelle n’est envoyée.</td><td>États-Unis</td></tr>
           <tr><td>Fondation OpenStreetMap</td><td>Fond de la carte des centres dans l’application : ton téléphone télécharge les images de la zone affichée, ce qui transmet ton adresse IP</td><td>Royaume-Uni</td></tr>
           <tr><td><V v={LEGAL.siteHost.name} /></td><td>Hébergement du site web</td><td><mark>[À COMPLÉTER : pays]</mark></td></tr>

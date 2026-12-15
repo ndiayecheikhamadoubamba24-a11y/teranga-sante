@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { inHeader, ListenButton } from '../components/Listen';
 import { Button, Chip, Header, PrivacyNote } from '../components/ui';
 import type { Centre } from '../data/content';
 import { byDistance, formatKm, loadCentres, openItinerary, useMyLocation } from '../lib/geo';
@@ -16,6 +17,16 @@ import { colors, fonts, radius, shadow, spacing } from '../theme';
 // sur le téléphone, pour qu'il continue si on quitte l'écran ; rien n'est envoyé.
 const TIMER_KEY = 'teranga.autotest.timer';
 const STEPS = ['Préparer', 'Prélever', 'Attendre', 'Lire le résultat'];
+
+// Ce que dit le bouton « Écouter » à chaque étape.
+const SPOKEN = [
+  'Étape 1, préparer. Lis la notice de ton kit. Vérifie la date et l’emballage. Installe-toi dans un endroit calme, avec 30 minutes devant toi.',
+  'Étape 2, prélever. Selon ton kit, passe l’embout le long des gencives, ou prends une goutte de sang au bout du doigt. Suis bien la notice, puis passe au minuteur.',
+  'Étape 3, attendre. Pose le test à plat et lance le minuteur. Ne lis pas le résultat avant la fin.',
+  'Étape 4, lire le résultat. Un seul trait, au contrôle C : pas de VIH détecté, mais refais un test plus tard si ton risque est récent. '
+    + 'Deux traits, même très pâles : il faut un test de confirmation au centre ; un traitement existe. '
+    + 'Pas de trait au contrôle C : le test n’a pas marché, refais-le avec un nouveau kit.',
+];
 
 type Timer = { start: number; minutes: number };
 
@@ -132,7 +143,11 @@ export default function Autotest() {
   const [step, setStep] = useState(0);
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Header title="Autotest VIH" subtitle={`Étape ${step + 1} sur ${STEPS.length} · ${STEPS[step]}`} />
+      <Header
+        title="Autotest VIH"
+        subtitle={`Étape ${step + 1} sur ${STEPS.length} · ${STEPS[step]}`}
+        right={<ListenButton compact style={inHeader} id={`autotest-${step}`} text={SPOKEN[step]} />}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.progress} accessibilityLabel={`Étape ${step + 1} sur ${STEPS.length}`}>
           {STEPS.map((s, i) => <View key={s} style={[styles.progressDot, i <= step && styles.progressOn]} />)}

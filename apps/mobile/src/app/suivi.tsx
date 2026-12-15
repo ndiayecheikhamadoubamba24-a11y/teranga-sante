@@ -3,6 +3,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CallNurseButton } from '../components/CallNurse';
+import { inHeader, ListenButton } from '../components/Listen';
 import { Button, Header, PrivacyNote, tap } from '../components/ui';
 import { useStore } from '../lib/store';
 import { colors, fonts, radius, shadow, spacing } from '../theme';
@@ -45,7 +47,14 @@ export default function Suivi() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Header title="Mon suivi" subtitle="Vivre bien avec le VIH" />
+      <Header
+        title="Mon suivi"
+        subtitle="Vivre bien avec le VIH"
+        right={<ListenButton compact style={inHeader} id="suivi" text={
+          'Avec un traitement bien suivi, on vit longtemps et en bonne santé. Ici, tu trouves : ton traitement, avec un rappel discret ; tes bilans ; ton infirmière ; et du soutien. '
+          + ADVICE.map((a) => `${a.title}. ${a.text}`).join(' ')
+        } />}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={[styles.card, styles.hero]}>
           <Ionicons name="heart" size={28} color={colors.white} />
@@ -61,6 +70,8 @@ export default function Suivi() {
             </Pressable>
           ))}
         </View>
+
+        <CallNurseButton />
 
         <Text style={styles.q}>Vivre avec le VIH</Text>
         {ADVICE.map((a) => {

@@ -35,7 +35,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Le micro sert uniquement à envoyer des messages vocaux à l’infirmière."
+          "microphonePermission": "Le micro sert uniquement à envoyer des messages vocaux à l’infirmière et à poser tes questions à voix haute à Baobi."
         }
       ],
       [
@@ -51,6 +51,14 @@
         "expo-notifications",
         {
           "color": "#076236"
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Le micro sert uniquement à envoyer des messages vocaux à l’infirmière et à poser tes questions à voix haute à Baobi.",
+          "speechRecognitionPermission": "Ta voix est transformée en texte par le téléphone pour que Baobi comprenne ta question. Rien n’est enregistré.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox", "com.google.android.as"]
         }
       ]
     ],

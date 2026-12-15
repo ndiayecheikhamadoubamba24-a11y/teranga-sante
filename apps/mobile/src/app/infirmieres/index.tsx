@@ -7,6 +7,7 @@ import { Baobi } from '../../components/Baobi';
 import { Bubble, Button, Chip, Header, PrivacyNote, tap } from '../../components/ui';
 import { hoursText, todayHours, type Centre } from '../../data/content';
 import { isAvailable, loadNurses, type Nurse } from '../../lib/chat';
+import { CallNurseButton } from '../../components/CallNurse';
 import { byDistance, formatKm, loadCentres, useMyLocation } from '../../lib/geo';
 import { getSyncError, useStore } from '../../lib/store';
 import { colors, fonts, radius, shadow, spacing } from '../../theme';
@@ -60,6 +61,7 @@ export default function PostesProches() {
           {me ? 'Voici les postes de santé les plus proches de toi. Choisis-en un pour voir les infirmières disponibles.' : 'Choisis un poste de santé pour voir les infirmières disponibles. Active ta localisation pour voir les plus proches.'}
         </Bubble>
       </View>
+      <CallNurseButton variant="green" />
       <View style={styles.search}>
         <Ionicons name="search" size={20} color={colors.muted} />
         <TextInput value={q} onChangeText={setQ} placeholder="Quartier, nom du poste…" placeholderTextColor={colors.muted} style={styles.searchInput} />

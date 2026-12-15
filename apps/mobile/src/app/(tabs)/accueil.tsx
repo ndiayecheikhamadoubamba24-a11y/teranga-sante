@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Baobi } from '../../components/Baobi';
 import { LogoInline } from '../../components/Illustrations';
+import { ListenButton } from '../../components/Listen';
 import { tap } from '../../components/ui';
 import { useStore } from '../../lib/store';
 import { colors, fonts, radius, shadow, spacing } from '../../theme';
@@ -42,9 +43,17 @@ export default function Accueil() {
     <SafeAreaView style={{ flex: 1 }} edges={['top']}>
       <View style={styles.top}>
         <LogoInline height={38} />
-        <Pressable hitSlop={10} onPress={() => router.push('/traitement')} accessibilityLabel="Rappels">
-          <Ionicons name="notifications-outline" size={26} color={colors.night} />
-        </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing(3) }}>
+          <ListenButton compact style={{ marginTop: 0, width: 40, height: 40, borderRadius: 20 }} id="accueil" text={() =>
+            `Bienvenue sur Teranga Santé. Le bouton bleu : ${t('getTested')}, pour trouver un centre près de toi. `
+            + `Le bouton orange : ${t('playLearn')}, pour apprendre en jouant. Le bouton vert : ${t('treatment')}. `
+            + (settings.hivPositive ? 'En dessous : ton suivi, et une infirmière. ' : 'En dessous : j’ai pris un risque, et l’autotest guidé. ')
+            + 'En bas, Baobi, l’arbre, répond à tes questions : tu peux lui parler avec le micro.'
+          } />
+          <Pressable hitSlop={10} onPress={() => router.push('/traitement')} accessibilityLabel="Rappels">
+            <Ionicons name="notifications-outline" size={26} color={colors.night} />
+          </Pressable>
+        </View>
       </View>
 
       <View style={styles.body}>

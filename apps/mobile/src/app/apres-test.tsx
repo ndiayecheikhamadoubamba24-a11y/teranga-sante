@@ -3,6 +3,8 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { CallNurseButton } from '../components/CallNurse';
+import { inHeader, ListenButton } from '../components/Listen';
 import { Button, Header, PrivacyNote, tap } from '../components/ui';
 import { useStore } from '../lib/store';
 import { colors, fonts, radius, shadow, spacing } from '../theme';
@@ -12,6 +14,18 @@ import { colors, fonts, radius, shadow, spacing } from '../theme';
 // sur le téléphone uniquement. Conseils généraux : ils ne remplacent pas l'avis d'un soignant.
 type Result = 'negatif' | 'positif' | 'invalide';
 type IconName = keyof typeof Ionicons.glyphMap;
+
+// Ce que dit le bouton « Écouter », selon le résultat choisi.
+const SPOKEN: Record<Result | 'choix', string> = {
+  choix: 'Quel est ton résultat ? Touche : mon test est négatif, mon test est positif, ou je ne sais pas. Ton choix n’est enregistré nulle part.',
+  negatif: 'Bonne nouvelle : aucun VIH n’a été détecté. Si ton dernier risque date de moins de 3 mois, refais un test plus tard. '
+    + 'Pour rester négatif : le préservatif à chaque rapport, et la PrEP si tu es souvent exposé. Si tu prends un nouveau risque, tu as 72 heures pour un traitement d’urgence.',
+  positif: 'Tu n’es pas seul. Aujourd’hui, le VIH se soigne très bien. Une infirmière peut t’écouter tout de suite, sans connaître ton nom. '
+    + 'Un autotest positif doit être confirmé au centre de santé, c’est gratuit et confidentiel. '
+    + 'Le traitement est gratuit, et le plus tôt est le mieux. Quand le virus devient indétectable, il ne se transmet plus.',
+  invalide: 'Si le trait de contrôle C n’apparaît pas, le test n’a pas marché. Refais-le avec un nouveau kit, ou va au centre : c’est gratuit. '
+    + 'Une infirmière peut aussi t’aider à lire ton résultat.',
+};
 
 function Step({ n, icon, title, children }: { n?: number; icon: IconName; title: string; children: React.ReactNode }) {
   return (
@@ -38,7 +52,11 @@ export default function ApresTest() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Header title="Après mon test" subtitle="Ce qu’il faut faire maintenant" />
+      <Header
+        title="Après mon test"
+        subtitle="Ce qu’il faut faire maintenant"
+        right={<ListenButton compact style={inHeader} id={`apres-${result ?? 'choix'}`} text={SPOKEN[result ?? 'choix']} />}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {!result ? (
           <>
@@ -92,6 +110,7 @@ export default function ApresTest() {
             <Step n={1} icon="heart" title="Tu n’es pas seul·e">
               <Text style={styles.text}>Prends le temps de respirer. Aujourd’hui, <Text style={styles.bold}>le VIH se soigne très bien</Text>. Des milliers de personnes au Sénégal vivent normalement avec leur traitement. Une infirmière peut t’écouter tout de suite, sans connaître ton nom.</Text>
               <Button label="Écrire à une infirmière" icon="chatbubbles" small onPress={() => router.push('/infirmieres')} />
+              <CallNurseButton small />
             </Step>
             <Step n={2} icon="medkit" title="Confirmer le résultat">
               <Text style={styles.text}>Un autotest positif doit être <Text style={styles.bold}>confirmé par un test au centre de santé</Text>. C’est gratuit et confidentiel.</Text>
@@ -134,6 +153,7 @@ export default function ApresTest() {
             <Step icon="chatbubbles" title="Un doute ?">
               <Text style={styles.text}>Une infirmière peut t’aider à lire ton résultat, sans connaître ton nom.</Text>
               <Button label="Écrire à une infirmière" icon="chatbubbles" small onPress={() => router.push('/infirmieres')} />
+              <CallNurseButton small />
             </Step>
           </>
         )}

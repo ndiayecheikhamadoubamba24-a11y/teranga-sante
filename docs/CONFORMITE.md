@@ -32,7 +32,8 @@ servi de référence de bonnes pratiques.
 | Profil de jeu | `apps/mobile/src/lib/store.tsx` → table `players` | pseudo, avatar, langue, points, série, badges, version des CGU | acceptation des CGU |
 | Rendez-vous | `book_slot`, table `bookings` | code, centre, service, créneau, infirmière, statut (**santé**) | consentement exprès |
 | Messagerie | `apps/mobile/src/lib/chat.ts`, tables `conversations` et `messages`, bucket `voice` | textes, vocaux, horodatage (**santé**) | consentement exprès |
-| Assistant Baobi | `supabase/functions/ai-chat` → Groq | question et historique (masqués), audio à transcrire ; compteur `ai_usage` | consentement exprès |
+| Assistant Baobi | `supabase/functions/ai-chat` → Groq ; repli hors ligne `apps/mobile/src/lib/baobi.ts` (rien n'est envoyé) | question et historique (masqués) ; compteur `ai_usage`. Les questions vocales sont transcrites par la reconnaissance vocale du téléphone (`expo-speech-recognition`, sur l'appareil quand c'est possible) : seul le texte est utilisé | consentement exprès |
+| Lecture à voix haute | `apps/mobile/src/lib/speak.ts` (`expo-speech`, voix du téléphone) | aucune : tout se passe sur le téléphone | — |
 | Questions du jeu | `supabase/functions/ai-quiz` → Gemini | thème choisi par une infirmière (**aucune donnée personnelle**) | — |
 | Signalements | écran `apps/mobile/src/app/signaler.tsx` → table `reports` (traités dans `apps/web/src/pages/Reports.tsx`) | catégorie, centre facultatif, texte (numéros et emails masqués), région, réponse | consentement exprès |
 | Comptes professionnels | `manage-users`, table `pros` | email, nom, rôle, centre, spécialité, langues, présentation, téléphone pro, statut, version des CGU | exécution des CGU |
@@ -69,7 +70,8 @@ Ces éléments sont listés dans la section « Cookies » de la politique de con
 | Service | Où | Ce qui part | Traceur | Hors du Sénégal | Verdict |
 |---|---|---|---|---|---|
 | Supabase | partout | toutes les données du service | non | oui (UE) | nécessaire ; transfert à encadrer (CDP) |
-| Groq | `ai-chat` | questions à Baobi (masquées), audio | non | oui (États-Unis) | nécessaire ; **transfert de données de santé à faire autoriser**, vérifier la conservation chez Groq |
+| Groq | `ai-chat` | questions à Baobi (masquées) | non | oui (États-Unis) | nécessaire ; **transfert de données de santé à faire autoriser**, vérifier la conservation chez Groq |
+| Reconnaissance vocale du système (Apple / Google) | micro de Baobi (`chatbot.tsx`) | voix de la question, quand la reconnaissance sur l'appareil n'est pas disponible | non | possible (selon le téléphone) | acceptable : action volontaire, sur l'appareil quand c'est possible ; mentionné dans la politique |
 | Google Gemini | `ai-quiz` | thème d'un quiz, aucune donnée personnelle | non | oui (États-Unis) | nécessaire ; utiliser une clé de l'offre payante si possible (l'offre gratuite peut servir à améliorer les produits Google) |
 | Tuiles OpenStreetMap | carte de l'app | IP et zone affichée | non | oui (Royaume-Uni) | **à remplacer** : la politique d'usage d'OpenStreetMap interdit, sans autorisation, de distribuer une app qui utilise ses tuiles. Le fournisseur est maintenant configurable (`EXPO_PUBLIC_TILE_URL`) |
 | unpkg.com (Leaflet) | carte de l'app | IP | non | oui | **supprimé** : Leaflet est maintenant embarqué dans l'app (`scripts/inline-leaflet.mjs`) |

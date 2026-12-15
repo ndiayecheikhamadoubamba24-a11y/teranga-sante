@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { inHeader, ListenButton } from '../components/Listen';
 import { Button, Chip, Header, PrivacyNote } from '../components/ui';
 import { hoursText, todayHours, type Centre } from '../data/content';
 import { byDistance, formatKm, loadCentres, openItinerary, useMyLocation } from '../lib/geo';
@@ -55,7 +56,18 @@ export default function Risque() {
 
   return (
     <SafeAreaView style={{ flex: 1 }}>
-      <Header title="J’ai pris un risque" subtitle="Que faire maintenant" />
+      <Header
+        title="J’ai pris un risque"
+        subtitle="Que faire maintenant"
+        right={<ListenButton compact style={inHeader} id="risque" text={() => {
+          const intro = 'Rapport sans préservatif, préservatif qui a craqué, ou rapport forcé : un traitement d’urgence, le T P E, peut empêcher le VIH. '
+            + 'Il faut le commencer le plus tôt possible, au plus tard 72 heures après. ';
+          const res = remaining == null ? 'Touche le moment où c’est arrivé, et je te dis combien de temps il te reste.'
+            : inTime ? `Il te reste environ ${Math.max(1, remaining)} heures. Va dans un centre de santé maintenant, et dis à l’accueil que tu viens pour un traitement d’urgence. Si tout est fermé, va aux urgences d’un hôpital.`
+            : 'Le délai de 72 heures est probablement dépassé. Fais-toi dépister, et protège tes partenaires avec le préservatif.';
+          return `${intro}${res} En cas de danger ou de violence, appelle le SAMU au 15 15.`;
+        }} />}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.card}>
           <Text style={styles.lead}>

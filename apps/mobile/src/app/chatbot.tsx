@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from 'expo-speech-recognition';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, TextInput, View,
@@ -12,6 +11,7 @@ import { ListenButton } from '../components/Listen';
 import { Header, PrivacyNote, tap } from '../components/ui';
 import { baobiReply } from '../lib/baobi';
 import { speak, stopSpeaking } from '../lib/speak';
+import { speech, useSpeechEvent } from '../lib/voiceInput';
 import { useStore } from '../lib/store';
 import { supabase } from '../lib/supabase';
 import { colors, fonts, radius, shadow, spacing } from '../theme';
@@ -103,20 +103,20 @@ export default function Chatbot() {
 
   // ---------- Vocal ----------
   // La parole est transformée en texte par le téléphone lui-même (sans notre serveur) ; seul le texte est ensuite traité.
-  useSpeechRecognitionEvent('start', () => setListening(true));
-  useSpeechRecognitionEvent('result', (e) => {
+  useSpeechEvent('start', () => setListening(true));
+  useSpeechEvent('result', (e) => {
     const t = e.results[0]?.transcript ?? '';
     heardRef.current = t;
     setHeard(t);
   });
-  useSpeechRecognitionEvent('end', () => {
+  useSpeechEvent('end', () => {
     setListening(false);
     const t = heardRef.current.trim();
     heardRef.current = '';
     setHeard('');
     if (t && !cancelled.current) ask(t, true);
   });
-  useSpeechRecognitionEvent('error', (e) => {
+  useSpeechEvent('error', (e) => {
     if (e.error === 'aborted' || cancelled.current) return;
     const msg =
       e.error === 'no-speech' || e.error === 'speech-timeout' ? 'Je n’ai rien entendu. Touche le micro et parle près du téléphone.'
@@ -131,22 +131,22 @@ export default function Chatbot() {
     if (thinking) return;
     stopSpeaking();
     try {
-      if (!ExpoSpeechRecognitionModule.isRecognitionAvailable()) {
+      if (!speech || !speech.isRecognitionAvailable()) {
         return Alert.alert('Vocal', 'La reconnaissance vocale n’est pas disponible sur cet appareil. Tu peux écrire ou choisir une image.');
       }
-      const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+      const perm = await speech.requestPermissionsAsync();
       if (!perm.granted) return Alert.alert('Micro', 'Autorise le micro pour parler à Baobi.');
       cancelled.current = false;
       heardRef.current = '';
       setHeard('');
       tap();
-      ExpoSpeechRecognitionModule.start({
+      speech.start({
         lang: 'fr-FR',
         interimResults: true,
         continuous: false,
         addsPunctuation: true,
         // Sur le téléphone même quand c'est possible : la voix ne quitte pas l'appareil.
-        requiresOnDeviceRecognition: Platform.OS !== 'web' && ExpoSpeechRecognitionModule.supportsOnDeviceRecognition(),
+        requiresOnDeviceRecognition: Platform.OS !== 'web' && speech.supportsOnDeviceRecognition(),
         androidIntentOptions: { EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS: 2500 },
       });
     } catch {
@@ -157,8 +157,8 @@ export default function Chatbot() {
 
   function stopListening(send: boolean) {
     cancelled.current = !send;
-    if (send) ExpoSpeechRecognitionModule.stop();
-    else ExpoSpeechRecognitionModule.abort();
+    if (send) speech?.stop();
+    else speech?.abort();
   }
 
   function restart() {

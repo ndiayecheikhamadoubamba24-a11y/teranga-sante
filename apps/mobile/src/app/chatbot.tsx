@@ -10,6 +10,7 @@ import { CallNurseButton } from '../components/CallNurse';
 import { ListenButton } from '../components/Listen';
 import { Header, PrivacyNote, tap } from '../components/ui';
 import { baobiReply } from '../lib/baobi';
+import type { I18nKey } from '../lib/i18n';
 import { speak, stopSpeaking } from '../lib/speak';
 import { speech, useSpeechEvent } from '../lib/voiceInput';
 import { useStore } from '../lib/store';
@@ -19,18 +20,15 @@ import { colors, fonts, radius, shadow, spacing } from '../theme';
 type AiAction = 'none' | 'centres' | 'infirmieres' | 'reserver' | 'jeu' | 'urgence';
 type Line = { from: 'bot' | 'me'; text: string; ai?: boolean; action?: AiAction; voice?: boolean };
 
-const GREETING =
-  'Salut ! Moi c’est Baobi 🌳 Raconte-moi ce qui te préoccupe, avec tes mots : écris, ou touche le micro et parle. ' +
-  'Tu peux aussi choisir une image en dessous. Il n’y a pas de mauvaise question, et personne ne saura qui tu es.';
-
 // Gros boutons-sujets : pour poser une question sans avoir à écrire (personnes qui lisent ou écrivent peu).
-const TOPICS: { label: string; emoji: string; q: string; color: string }[] = [
-  { label: 'J’ai pris un risque', emoji: '⚠️', q: 'J’ai pris un risque', color: '#FDE2E1' },
-  { label: 'Faire le test', emoji: '🩸', q: 'Où faire le test du VIH ?', color: '#E3F4EA' },
-  { label: 'Me protéger', emoji: '🛡️', q: 'Comment me protéger ?', color: '#E5EEFB' },
-  { label: 'Je suis positif', emoji: '💚', q: 'Je suis séropositif, que faire ?', color: '#E3F4EA' },
-  { label: 'Le traitement', emoji: '💊', q: 'C’est quoi le traitement ?', color: '#FFF3D6' },
-  { label: 'J’ai peur', emoji: '😟', q: 'J’ai peur', color: '#F1E8FB' },
+// `q` reste en français : c'est ce que Baobi analyse ; le libellé affiché suit la langue choisie.
+const TOPICS: { key: I18nKey; emoji: string; q: string; color: string }[] = [
+  { key: 'topicRisk', emoji: '⚠️', q: 'J’ai pris un risque', color: '#FDE2E1' },
+  { key: 'topicTest', emoji: '🩸', q: 'Où faire le test du VIH ?', color: '#E3F4EA' },
+  { key: 'topicProtect', emoji: '🛡️', q: 'Comment me protéger ?', color: '#E5EEFB' },
+  { key: 'topicPositive', emoji: '💚', q: 'Je suis séropositif, que faire ?', color: '#E3F4EA' },
+  { key: 'topicTreatment', emoji: '💊', q: 'C’est quoi le traitement ?', color: '#FFF3D6' },
+  { key: 'topicFear', emoji: '😟', q: 'J’ai peur', color: '#F1E8FB' },
 ];
 
 // Suggestion d'action proposée par Baobi sous une réponse (jamais un menu de questions).
@@ -44,8 +42,9 @@ const ACTION_BUTTON: Record<Exclude<AiAction, 'none'>, { label: string; icon: ke
 
 // Écran 7 — Chatbot « Question sans honte » (M8) : conversation libre (écrit ou vocal) avec Baobi, propulsé par l'IA.
 export default function Chatbot() {
-  const { settings, syncNow } = useStore();
-  const [lines, setLines] = useState<Line[]>([{ from: 'bot', text: GREETING }]);
+  const { settings, syncNow, t } = useStore();
+  const greeting = t('baobiGreeting');
+  const [lines, setLines] = useState<Line[]>([{ from: 'bot', text: greeting }]);
   const [input, setInput] = useState('');
   const [thinking, setThinking] = useState(false);
   const [listening, setListening] = useState(false);
@@ -64,12 +63,13 @@ export default function Chatbot() {
     });
   };
 
-  async function ask(text: string, voice = false) {
+  /** `shown` : texte affiché dans la bulle, si différent de la question analysée (boutons-images traduits). */
+  async function ask(text: string, voice = false, shown?: string) {
     const q = text.trim();
     if (!q || thinking) return;
     stopSpeaking();
     setInput('');
-    const history: Line[] = [...lines, { from: 'me', text: q, voice }];
+    const history: Line[] = [...lines, { from: 'me', text: shown ?? q, voice }];
     setLines(history);
     setThinking(true);
     toEnd();
@@ -164,7 +164,7 @@ export default function Chatbot() {
   function restart() {
     Alert.alert('Nouvelle conversation', 'Effacer cette conversation de l’écran ?', [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Effacer', style: 'destructive', onPress: () => setLines([{ from: 'bot', text: GREETING }]) },
+      { text: 'Effacer', style: 'destructive', onPress: () => setLines([{ from: 'bot', text: greeting }]) },
     ]);
   }
 
@@ -227,16 +227,16 @@ export default function Chatbot() {
 
           {!started && (
             <View style={styles.topics}>
-              {TOPICS.map((t) => (
+              {TOPICS.map((tp) => (
                 <Pressable
-                  key={t.label}
-                  onPress={() => { tap(); ask(t.q); }}
-                  style={[styles.topic, { backgroundColor: t.color }]}
+                  key={tp.key}
+                  onPress={() => { tap(); ask(tp.q, false, t(tp.key)); }}
+                  style={[styles.topic, { backgroundColor: tp.color }]}
                   accessibilityRole="button"
-                  accessibilityLabel={t.label}
+                  accessibilityLabel={t(tp.key)}
                 >
-                  <Text style={styles.topicEmoji}>{t.emoji}</Text>
-                  <Text style={styles.topicText}>{t.label}</Text>
+                  <Text style={styles.topicEmoji}>{tp.emoji}</Text>
+                  <Text style={styles.topicText}>{t(tp.key)}</Text>
                 </Pressable>
               ))}
             </View>
@@ -260,7 +260,7 @@ export default function Chatbot() {
             </Pressable>
             <View style={[styles.input, styles.recording]}>
               <View style={styles.recDot} />
-              <Text style={styles.recText} numberOfLines={3}>{heard || 'Je t’écoute… parle maintenant'}</Text>
+              <Text style={styles.recText} numberOfLines={3}>{heard || t('listening')}</Text>
             </View>
             <Pressable onPress={() => stopListening(true)} style={styles.round} accessibilityLabel="J’ai fini de parler">
               <Ionicons name="send" size={18} color={colors.white} />
@@ -271,7 +271,7 @@ export default function Chatbot() {
             <TextInput
               value={input}
               onChangeText={setInput}
-              placeholder="Écris ce que tu ressens ou ta question…"
+              placeholder={t('askPlaceholder')}
               placeholderTextColor={colors.muted}
               style={styles.input}
               multiline

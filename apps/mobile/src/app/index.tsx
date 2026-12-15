@@ -53,7 +53,7 @@ export default function Splash() {
             </Pressable>
           ))}
         </View>
-        <Text style={styles.langNote}>Wolof et pulaar : traduction en cours, l’application s’affiche en français pour l’instant.</Text>
+        <Text style={styles.langNote}>Wolof et pulaar : les écrans principaux sont traduits ; le reste s’affiche en français pour l’instant.</Text>
       </View>
       <WaxBand height={30} />
     </SafeAreaView>

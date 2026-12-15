@@ -7,10 +7,11 @@ import { colors, fonts, radius } from '../theme';
 import { tap } from './ui';
 
 /** Bouton « Écouter » : lit le texte à voix haute ; touché à nouveau, il s'arrête. */
-export function ListenButton({ id, text, label = 'Écouter', compact = false, style }: {
+export function ListenButton({ id, text, label, compact = false, style }: {
   id: string; text: string | (() => string); label?: string; compact?: boolean; style?: StyleProp<ViewStyle>;
 }) {
-  const { settings } = useStore();
+  const { settings, t } = useStore();
+  label ??= t('listen');
   const [on, setOn] = useState(speakingKey() === id);
   useEffect(() => onSpeaking((k) => setOn(k === id)), [id]);
   // On arrête la lecture en quittant l'écran.

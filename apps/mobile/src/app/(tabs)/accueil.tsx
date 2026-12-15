@@ -66,22 +66,22 @@ export default function Accueil() {
         <View style={styles.quick}>
           <Pressable style={[styles.quickBtn, { borderColor: colors.green }]} onPress={() => router.push('/suivi')} accessibilityRole="button" accessibilityLabel="Mon suivi : traitement, bilans, conseils">
             <Ionicons name="heart" size={20} color={colors.green} />
-            <Text style={[styles.quickText, { color: colors.greenDark }]}>Mon suivi</Text>
+            <Text style={[styles.quickText, { color: colors.greenDark }]}>{t('myFollowUp')}</Text>
           </Pressable>
           <Pressable style={styles.quickBtn} onPress={() => router.push('/infirmieres')} accessibilityRole="button" accessibilityLabel="Écrire à une infirmière">
             <Ionicons name="chatbubbles-outline" size={20} color={colors.night} />
-            <Text style={styles.quickText}>Une infirmière</Text>
+            <Text style={styles.quickText}>{t('aNurse')}</Text>
           </Pressable>
         </View>
         ) : (
         <View style={styles.quick}>
           <Pressable style={[styles.quickBtn, styles.quickUrgent]} onPress={() => router.push('/risque')} accessibilityRole="button" accessibilityLabel="J’ai pris un risque : que faire dans les 72 heures">
             <Ionicons name="alert-circle" size={20} color={colors.red} />
-            <Text style={[styles.quickText, { color: colors.red }]}>J’ai pris un risque</Text>
+            <Text style={[styles.quickText, { color: colors.red }]}>{t('tookRisk')}</Text>
           </Pressable>
           <Pressable style={styles.quickBtn} onPress={() => router.push('/autotest')} accessibilityRole="button" accessibilityLabel="Faire un autotest VIH, guidé pas à pas">
             <Ionicons name="eyedrop-outline" size={20} color={colors.night} />
-            <Text style={styles.quickText}>Faire un autotest</Text>
+            <Text style={styles.quickText}>{t('doSelfTest')}</Text>
           </Pressable>
         </View>
         )}
@@ -90,7 +90,7 @@ export default function Accueil() {
       {/* Baobi : accès direct au chatbot « Question sans honte » (M8) */}
       <Pressable style={styles.fab} onPress={() => router.push('/chatbot')} accessibilityLabel="Poser une question à Baobi">
         <View style={styles.fabBubble}>
-          <Text style={styles.fabText}>Une question ?</Text>
+          <Text style={styles.fabText}>{t('aQuestion')}</Text>
         </View>
         <Baobi size={64} />
       </Pressable>

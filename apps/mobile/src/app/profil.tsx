@@ -42,7 +42,7 @@ export default function Profil() {
               style={styles.inputText}
             />
           </View>
-          <Text style={styles.hint}>Pas ton vrai nom 😉 Juste un surnom.</Text>
+          <Text style={styles.hint}>{t('pseudoHint')}</Text>
 
           <View style={styles.grid}>
             {PHOTO_FACES.map((f, i) => (
@@ -75,9 +75,7 @@ export default function Profil() {
                 accessibilityLabel="J’accepte les conditions d’utilisation"
               >
                 <Ionicons name={accepted ? 'checkbox' : 'square-outline'} size={26} color={accepted ? colors.green : colors.night} />
-                <Text style={styles.termsText}>
-                  J’accepte les <Text style={styles.bold}>conditions d’utilisation</Text>.
-                </Text>
+                <Text style={styles.termsText}>{t('acceptTerms')}</Text>
               </Pressable>
               <Text style={styles.termsSmall}>
                 Pas de nom, pas de numéro. Si tu réserves ou écris à une infirmière, ces informations de santé sont protégées et tu

@@ -13,7 +13,7 @@ const RANK = { online: 0, busy: 1, away: 2, offline: 3 } as const;
  * l'infirmière disponible qui a donné un numéro professionnel, sinon l'accueil de son poste de santé.
  */
 export function CallNurseButton({ small, style, variant = 'light' }: { small?: boolean; style?: StyleProp<ViewStyle>; variant?: 'light' | 'green' }) {
-  const { syncNow } = useStore();
+  const { syncNow, t } = useStore();
   const [busy, setBusy] = useState(false);
 
   async function call() {
@@ -38,5 +38,5 @@ export function CallNurseButton({ small, style, variant = 'light' }: { small?: b
     );
   }
 
-  return <Button label={busy ? 'Recherche…' : 'Appeler une infirmière'} icon="call" variant={variant} small={small} style={style} onPress={call} disabled={busy} />;
+  return <Button label={busy ? '…' : t('callNurse')} icon="call" variant={variant} small={small} style={style} onPress={call} disabled={busy} />;
 }
